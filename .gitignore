@@ -1,0 +1,10 @@
+*.exe
+*.zip
+*.sha256
+*.pdb
+cli.txt
+settings.json
+mode.txt
+projects/
+exports/
+*.log
