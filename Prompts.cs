@@ -42,7 +42,7 @@ partial class Studio {
     void ChangePurpose(){
         var expression=Menu("Expression");
         var previous=expression.SelectedItem;
-        expression.ItemsSource=Battle?battleExpressions:shotOptions["Expression"];
+        expression.ItemsSource=(Battle?battleExpressions:shotOptions["Expression"]).Concat(new[]{"狡猾な笑み"}).ToArray();
         expression.SelectedIndex=Math.Max(0,expression.Items.IndexOf(previous));
         Menu("Pose").ItemsSource=Battle?battlePoses:poses;
         Menu("Pose").SelectedIndex=0;

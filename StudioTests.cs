@@ -162,13 +162,15 @@ partial class Studio {
         }
         Menu("Framing").SelectedIndex=3;
         Menu("Purpose").SelectedIndex=1;Menu("Pose").SelectedIndex=1;
-        if(Menu("Expression").Items.Count!=36)throw new Exception("battle expression count");
+        if(Menu("Expression").Items.Count!=37||(string)Menu("Expression").Items[36]!="狡猾な笑み")throw new Exception("battle expression count");
         for(int i=0;i<combatExpressions.Length;i++){
             Menu("Expression").SelectedItem=combatExpressions[i];
             if(!Compose("","4:3","",0).Contains(combatDetails[i]))throw new Exception("battle expression");
         }
         Menu("Purpose").SelectedIndex=0;
-        if(Menu("Expression").Items.Count!=10||Menu("Expression").SelectedIndex!=0)throw new Exception("regular expression");
+        if(Menu("Expression").Items.Count!=11||Menu("Expression").SelectedIndex!=0)throw new Exception("regular expression");
+        Menu("Expression").SelectedIndex=10;
+        if(!CaptureEntry().Prompt.Contains("表情：狡猾な笑み"))throw new Exception("last expression");
         Menu("Purpose").SelectedIndex=1;Menu("Pose").SelectedIndex=1;
         Menu("Expression").SelectedItem="不敵な笑み";
         Menu("Proportion").SelectedIndex=3;
@@ -269,6 +271,15 @@ partial class Studio {
         waitTimer.Start();System.Windows.Threading.Dispatcher.PushFrame(waitFrame);
         var row=(ListBoxItem)rows.SelectedItem;
         if(row.ToolTip!=null)throw new Exception("history tooltip");
+        var originalOpen=openHistoryFolder;
+        string openedDir=null;
+        openHistoryFolder=folderPath=>openedDir=folderPath;
+        var other=new ListBoxItem{Tag="other",ContextMenu=row.ContextMenu};
+        row.ContextMenu.PlacementTarget=other;
+        ((MenuItem)row.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if(openedDir!="other"||rows.SelectedItem!=row)throw new Exception("history context target");
+        row.ContextMenu.ClearValue(ContextMenu.PlacementTargetProperty);
+        openHistoryFolder=originalOpen;
         if(((Image)row.Template.FindName("PreviewImage",row)).Source==null)throw new Exception("preview");
         var recordShot=new RenderTargetBitmap(696,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
         recordShot.Render(window);Save(recordShot,Path.Combine(Root,"records.png"));
@@ -358,7 +369,7 @@ partial class Studio {
         Btn("OpenLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         window.UpdateLayout();
         var samples=C<ListBox>("SavedReferences");
-        if(!standardLayouts||samples.Items.Count<34||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
+        if(!standardLayouts||samples.Items.Count<39||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
         var presetShot=new RenderTargetBitmap(744,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
         presetShot.Render(window);Save(presetShot,Path.Combine(Root,"presets.png"));
         var namesInOrder=samples.Items.Cast<SavedReference>().Select(i=>i.Name).ToArray();

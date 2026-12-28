@@ -1,23 +1,26 @@
-## 構図プリセットの更新
+## Studio の更新
 
-標準プリセット全34種類を、単体26種類、二面8種類の順に並べました。番号はそのままです。ファイル名に「二面」が含まれる画像は一覧の末尾にまとまります。
+- 生成履歴の行を右クリックし「保存フォルダーを開く」を選ぶと、その履歴のフォルダーをエクスプローラーで開けます。
+- 通常生成と戦闘カットインの表情リストの末尾に「狡猾な笑み」を追加しました。
+- 標準の構図プリセットに5種類を追加し、全39種類になりました。
 
-- 11 風になびく振り向きの左手を修正
-- 13 正面と肩越しの振り返りを全身で並べた二面構図
-- 14 ピースと前かがみの二面構図
-- 23 背中合わせの左右を異なるポーズに変更
-- 27 腕組みで見下ろす
-- 34 膝に手をついて覗き込む
+## 新しい構図
 
-## v3.7.0 から更新する場合
+- 35 後頭部に手を添えて片膝を曲げる
+- 36 両腕を広げて首をかしげる
+- 37 肩に手を添えて歩く
+- 38 横向き俯瞰の自撮り
+- 39 片腕を預けて腰に手を添える
 
-**ZIP は新しいフォルダーに展開してください。** 旧版に上書きすると、名前が変わった13・14・27・34の古い画像も一覧に残ります。LayoutPresets に独自に追加した画像があれば、その画像だけ新しいフォルダーにコピーしてください。EXE の場所を変えた場合は Bridge の設定で選び直してください。
+## 更新方法
 
-Bridge はバージョン番号のみの更新です。今回の変更は Studio 単体の更新で利用できます。
+ZIP 全体を新しいフォルダーに展開し、EXE と LayoutPresets を同じ場所に置いてください。独自に追加した画像は新しい LayoutPresets にコピーしてください。EXE の場所が変わった場合は Bridge の設定で選び直してください。
+
+Bridge はバージョン番号のみの更新です。今回の機能は Studio の更新だけで利用できます。
 
 ## Windows 版を使う
 
-下の **Assets** で **AvatarThumbnailStudio-v3.7.1-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
+下の **Assets** で **AvatarThumbnailStudio-v3.8.0-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
 
 - 顔と構図をそれぞれ名前付きで保存し、別の衣装でも再利用できます。
 - 画像の貼り付け、生成履歴からの再生成、衣装タグの判定に対応しました。
@@ -31,4 +34,4 @@ VCC または ALCOM に次のリポジトリ URL を登録し、**Avatar Thumbna
 
 Unity で三面図を撮影して Studio に送り、生成結果を VRChat SDK に反映できます。アップロードは SDK で内容を確認してから行ってください。旧版を Assets に導入済みの場合は、二重導入を避けてください。
 
-[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.7.1/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)
+[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.8.0/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)

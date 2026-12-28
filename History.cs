@@ -71,16 +71,27 @@ partial class Studio {
             if(row.IsLoaded)image.Source=thumb;
         }catch(Exception){image.ToolTip="プレビューを読み込めませんでした。";}
     }
+    Action<string> openHistoryFolder=dir=>{
+        if(!Directory.Exists(dir))throw new IOException("この履歴の保存フォルダーが見つかりません。");
+        using(System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir){UseShellExecute=true})){}
+    };
     void History(){
         var list=C<ListBox>("List");list.Items.Clear();
         if(!Directory.Exists(Projects))throw new Exception("履歴の保存先に接続できません。設定で保存先を確認してください。");
+        var menu=new ContextMenu();
+        var browse=new MenuItem{Header="保存フォルダーを開く"};
+        browse.Click+=(o,e)=>Safe(()=>{
+            var target=menu.PlacementTarget as ListBoxItem;
+            if(target!=null)openHistoryFolder((string)target.Tag);
+        });
+        menu.Items.Add(browse);
         foreach(string d in Directory.GetDirectories(Projects).OrderByDescending(Directory.GetCreationTimeUtc)){
             Guid projectId;
             if(!Guid.TryParseExact(Path.GetFileName(d),"N",out projectId)||(File.GetAttributes(d)&FileAttributes.ReparsePoint)!=0)continue;
             try{
                 var v=json.Deserialize<Entry>(File.ReadAllText(Path.Combine(d,"metadata.json")));
                 if(v==null)continue;
-                var row=new ListBoxItem{Content=v,Tag=d};
+                var row=new ListBoxItem{Content=v,Tag=d,ContextMenu=menu};
                 row.Loaded+=LoadHistoryPreview;
                 row.Unloaded+=(o,e)=>{var image=row.Template.FindName("PreviewImage",row) as Image;if(image!=null)image.Source=null;};
                 row.MouseDoubleClick+=(o,e)=>Safe(Restore);
@@ -88,7 +99,7 @@ partial class Studio {
             }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
         }
         FilterHistory();
-        Show("Records");Report("履歴をダブルクリックすると開きます。");
+        Show("Records");Report("ダブルクリックで履歴を開く ・ 右クリックで保存フォルダーを開く");
     }
     void DeleteSelected(Func<string,bool> confirm,Action<string> recycle){
         var list=C<ListBox>("List");
