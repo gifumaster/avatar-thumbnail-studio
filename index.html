@@ -4,34 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avatar Thumbnail Studio | VRChat アバターのサムネイル作成</title>
-<meta name="description" content="二面図・三面図からアバターのサムネイルや立ち絵を作れる Windows アプリ。ChatGPT・Codex CLI での画像生成と Unity での撮影に対応。">
+<meta name="description" content="Unity 連携で三面図の準備は不要。アバターの正面・側面・背面と顔アップを自動撮影し、ChatGPT や Codex CLI で VRChat 用のサムネイルを生成できます。">
 <link rel="icon" href="Studio.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header><a class="brand" href="./"><img src="Studio.png" width="38" height="38" alt="">Avatar Thumbnail Studio</a>
-<nav><a href="#features">主な機能</a><a href="#start">使い方</a><a href="#news">更新履歴</a><a href="https://github.com/gifumaster/avatar-thumbnail-studio">GitHub ↗</a></nav></header>
+<nav><a href="#start">Unity 連携</a><a href="#features">主な機能</a><a href="#news">更新履歴</a><a href="https://github.com/gifumaster/avatar-thumbnail-studio">GitHub ↗</a></nav></header>
 <main>
 <div class="hero"><section>
 <div><strong>WINDOWS 10 / 11 ・ x64</strong>
-<h1>うちのアバターを、<br><span>とっておきの一枚に。</span></h1>
-<p>二面図や三面図から、VRChat 用のサムネイルや立ち絵を作成。ポーズや表情を選んで生成し、気に入った一枚を PNG で保存できます。</p>
+<h1>Unity から、手軽に<br><span>サムネイル生成。</span></h1>
+<p><b>三面図を自分で用意する必要はありません。</b><br>Unity 連携ツール「Bridge」がアバターを自動撮影。Studio でポーズや表情を選んで、VRChat 用のサムネイルを作れます。</p>
 <a class="button" href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/download/v3.7.1/AvatarThumbnailStudio-v3.7.1-win-x64.zip">↓　Windows 版をダウンロード</a>
-<small>v3.7.1　·　ZIP 形式　·　<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest">最新版を確認 ↗</a></small><a class="requirements-link" href="#requirements">ChatGPT・Codex の利用条件を確認 ↓</a></div>
-<figure><a href="history.png?v=2"><img src="history.png?v=2" alt="三面図と顔アップから生成した正面と振り向き姿のサムネイル。操作画面を拡大"></a><figcaption>生成履歴の実例｜アバターサムネイル（白背景＋シルエット影）</figcaption></figure>
+<small>v3.7.1　·　ZIP 形式　·　<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest">最新版を確認 ↗</a></small><a class="requirements-link" href="#start">Unity 連携の始め方 ↓</a>　<a class="requirements-link" href="#requirements">ChatGPT・Codex の利用条件を確認 ↓</a></div>
+<figure><a href="history.png?v=2"><img src="history.png?v=2" alt="三面図と顔アップから生成した正面と振り向き姿のサムネイル。操作画面を拡大"></a><figcaption>Unity で撮影した三面図と顔アップ（左）から生成したサムネイル（中央）</figcaption></figure>
 </section></div>
+<section id="start"><strong>UNITY BRIDGE</strong><h2>Unity からサムネイルを作るには</h2>
+<ol>
+<li><h3>初回だけ、Bridge を追加</h3>Windows 版の ZIP を展開し、VCC または ALCOM で Unity プロジェクトに Avatar Thumbnail Studio Bridge を追加します。<br><a href="https://github.com/gifumaster/avatar-thumbnail-studio#unity-連携windows">Bridge の導入手順を見る ↗</a></li>
+<li><h3>アバターを選んで自動撮影</h3>Unity の Hierarchy でアバター横のカメラをクリックし、「撮影して Studio を開く」を選びます。正面・側面・背面を撮影して三面図にまとめ、Studio に取り込みます。顔アップも一緒に撮影できます。初回は AvatarThumbnailStudio.exe を指定してください。</li>
+<li><h3>好きな構図で生成して保存</h3>Studio で構図や表情を選び、ChatGPT で手動生成するか、Codex CLI で自動生成します。気に入った一枚をトリミングして PNG で保存できます。</li>
+</ol>
+<p><b>Unity を使わない場合</b>は、お手持ちの二面図・三面図（PNG／JPEG）を Studio にドロップして始められます。</p>
+</section>
 <section id="features"><strong>FEATURES</strong><h2>主な機能</h2>
 <div class="grid">
 <article><h3>34 種類の構図から選ぶ</h3><p>振り向きやしゃがみ込みなど、見本を見ながらポーズを選択。自分で用意した構図画像も使えます。</p>
 <div class="poses"><img src="01.png" alt="手を伸ばして誘う"><img src="02.png" alt="肩越しの振り向き"><img src="03.png" alt="しゃがみ込み"></div></article>
 <article><h3>顔立ちや髪型を指定する</h3><p>顔アップを追加して、顔だけを参照するか、髪型まで含めるかを選べます。よく使う顔はライブラリに保存できます。</p></article>
-<article><h3>Unity から直接取り込む</h3><p>連携ツールの Bridge で三面図と顔アップを撮影。プレビューで写り方を確認して、そのまま Studio で開けます。</p></article>
+<article><h3>撮影範囲を自動で調整</h3><p>Bridge がアバターの輪郭に合わせて撮影範囲を自動調整。プレビューで写り方を確認し、撮り直さずに Studio で使えます。</p></article>
 <article><h3>生成履歴から仕上げる</h3><p>過去の画像を検索して、気に入った設定を再利用。採用した画像は用途に合わせてトリミングできます。</p></article>
 </div></section>
-<section id="requirements">
+<div class="tint"><section id="requirements">
 <strong>REQUIREMENTS</strong>
 <h2>ChatGPT・Codex の利用条件</h2>
-<p>画像生成にはインターネット接続と ChatGPT アカウントが必要です。どちらの方法でも OpenAI API キーは不要です。</p>
+<p>Windows 10 / 11 x64、.NET Framework 4.8 が必要です。配布版は未署名です。</p><p>生成前にアバターや衣装、参照画像の利用規約を確認し、外部 AI への送信・生成・加工が許可された素材を使用してください。</p><p>画像生成にはインターネット接続と ChatGPT アカウントが必要です。どちらの方法でも OpenAI API キーは不要です。</p>
 <div class="grid">
 <div><h3>手動生成（ChatGPT）</h3>
 <p>ブラウザで ChatGPT にログインし、画像の添付と画像生成が使える状態で始めます。Codex CLI のインストールは不要です。</p>
@@ -43,13 +51,8 @@
 <a href="https://help.openai.com/ja-jp/articles/11369540-using-codex-with-your-chatgpt-plan">Codex の対象プランと利用枠 ↗</a></div>
 </div>
 </section>
-<div class="tint"><section id="start"><strong>GET STARTED</strong><h2>使い始めるには</h2>
-<ol>
-<li><h3>ZIP を展開して起動</h3>Windows 版を展開し、AvatarThumbnailStudio.exe を開きます。.NET Framework 4.8 が必要です。配布版は未署名です。</li>
-<li><h3>参照画像をドロップ</h3>正面と背面、必要なら側面も含めた PNG または JPEG を 1 枚用意します。画像や衣装などの利用規約で、外部 AI への送信・生成・加工が許可されていることを確認してください。</li>
-<li><h3>生成して PNG に保存</h3>手動なら指示文と画像を ChatGPT に貼り付けて送信し、完成画像を取り込みます。自動生成には認証済みの Codex CLI を使います。</li>
-</ol><a href="https://github.com/gifumaster/avatar-thumbnail-studio#readme">詳しい使い方と Unity 連携の手順 ↗</a></section></div>
-<section id="news"><strong>RELEASES</strong><h2>更新履歴</h2>
+
+</div><section id="news"><strong>RELEASES</strong><h2>更新履歴</h2>
 <p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.7.1">v3.7.1</a>6 種類のポーズを調整し、二面構図のプリセットを整理しました。</p>
 <p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.7.0">v3.7.0</a>三面図の撮影範囲を自動調整。構図プリセットを 34 種類に増やしました。</p>
 <p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.6.0">v3.6.0</a>構図プリセットと左右反転、新しい背景を追加しました。</p>

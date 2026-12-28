@@ -53,3 +53,7 @@ h1{font-size:clamp(24px,8.6vw,46px)}
 #requirements .grid>div{background:#f4f8fe;border-radius:12px;padding:24px;margin-bottom:16px}
 #requirements p{margin-bottom:12px}
 #requirements b{color:#102644}
+#requirements .grid>div{background:white}
+#features{border-top:1px solid #dbe4ef}
+.hero b{color:#102644}
+@media(max-width:520px){.requirements-link{display:table}}
