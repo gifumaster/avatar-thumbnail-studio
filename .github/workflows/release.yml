@@ -1,4 +1,4 @@
-﻿name: Windows release
+name: Windows release
 on:
   push:
     tags: ['v*']
@@ -18,6 +18,7 @@ jobs:
         shell: powershell
         run: |
           .\build.ps1
+          .\package-vpm.ps1
           $exe = Get-Item AvatarThumbnailStudio.exe
           $version = $exe.VersionInfo.FileVersion
           if ("$env:GITHUB_REF_NAME.0" -ne "v$version") { throw 'Version mismatch' }
@@ -31,4 +32,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = "AvatarThumbnailStudio-$env:GITHUB_REF_NAME-win-x64.zip"
-          gh release create $env:GITHUB_REF_NAME $zip "$zip.sha256" --verify-tag --title "Avatar Thumbnail Studio $env:GITHUB_REF_NAME" --notes-file RELEASE.md
+          $bridge = (Get-ChildItem dist/*.zip).FullName
+          gh release create $env:GITHUB_REF_NAME $zip "$zip.sha256" $bridge dist/index.json --verify-tag --title "Avatar Thumbnail Studio $env:GITHUB_REF_NAME" --notes-file RELEASE.md

@@ -26,7 +26,7 @@ class TokenCount {
 }
 interface IGenerator {
     TokenCount Usage {get;}
-    string Generate(string folder,string prompt,CancellationToken token,Action<string> report,bool includeFace=false);
+    string Generate(string folder,string prompt,CancellationToken token,Action<string> report,bool includeFace=false,bool includeLayout=false);
 }
 class GenerationError : Exception {
     public readonly string Detail;
@@ -34,6 +34,7 @@ class GenerationError : Exception {
 }
 class Codex : IGenerator {
     public TokenCount Usage {get;private set;}
+    public string Reply;
     public string Exe;
     public int Minutes;
     public Codex(string exe,int minutes) { Exe=exe; Minutes=minutes; }
@@ -138,10 +139,25 @@ class Codex : IGenerator {
             }finally{if(!p.HasExited)p.Kill();}
         }
     }
-    public string Check(string dir,CancellationToken ct){
+    string CheckLogin(string dir,CancellationToken ct){
         string v=Regex.Match(Run("--version",dir,"",ct,null),@"codex-cli [\w.\-]+").Value;
         if(v==""||!Regex.IsMatch(Run("login status",dir,"",ct,null),@"(?m)^Logged in using ChatGPT\s*$"))
             throw new Exception("ChatGPT ログインを確認できません。codex.exe login を実行してください。");
+        return v;
+    }
+    public string AnalyzeTags(string dir,string prompt,CancellationToken ct){
+        CheckLogin(dir,ct);
+        var events=new Events();
+        string args="exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only --disable shell_tool --disable image_generation -c forced_login_method=chatgpt --json -i \""+Path.GetFullPath(Path.Combine(dir,"source.png"))+"\" -";
+        string log=Run(args,dir,prompt,ct,l=>events.Read(l,s=>{}));
+        if(events.Failed)throw new Exception(Failure(log));
+        if(!events.Done||events.Started||String.IsNullOrWhiteSpace(events.Reply))
+            throw new Exception("タグの判定結果を取得できませんでした。");
+        Usage=events.Usage;
+        return events.Reply;
+    }
+    public string Check(string dir,CancellationToken ct){
+        string v=CheckLogin(dir,ct);
         if(!Regex.IsMatch(Run("features list",dir,"",ct,null),@"(?m)^image_generation\s+\S+\s+true\s*$"))
             throw new Exception("画像生成機能が無効、または確認できません。");
         return v+" / ChatGPT / 画像生成 ON";
@@ -185,16 +201,18 @@ class Codex : IGenerator {
             return files[0];
         }
     }
-    public string Generate(string folder,string prompt,CancellationToken token,Action<string> report,bool includeFace=false){
+    public string Generate(string folder,string prompt,CancellationToken token,Action<string> report,bool includeFace=false,bool includeLayout=false){
         folder=Path.GetFullPath(folder);
         string images="-i \""+Path.Combine(folder,"source.png")+"\"";
         if(includeFace)images+=" -i \""+Path.Combine(folder,"face.png")+"\"";
+        if(includeLayout)images+=" -i \""+Path.Combine(folder,"layout.png")+"\"";
         report(Check(folder,token));
         var events=new Events();
         report("参照画像を送信中");
         string log=Run("exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only --disable shell_tool -c forced_login_method=chatgpt --json "+images+" -",folder,prompt,token,l=>events.Read(l,report));
         if(events.Failed)throw new Exception(Failure(log));
         Usage=events.Usage;
+        Reply=events.Reply;
         return events.Resolve(Environment.GetEnvironmentVariable("CODEX_HOME")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".codex"));
     }
 }

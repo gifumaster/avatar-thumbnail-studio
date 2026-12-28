@@ -1,0 +1,431 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using System.Windows.Markup;
+using System.Web.Script.Serialization;
+using Microsoft.Win32;
+using System.Reflection;
+
+partial class Studio {
+#if STUDIO_TEST
+    void Test(string[] args,string inbox){
+        if(!Manual||window.Icon==null)throw new Exception("first start");
+        Menu("Mode").SelectedIndex=0;window.Show();window.UpdateLayout();
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(window.Dispatcher));
+        var frame=new System.Windows.Threading.DispatcherFrame();
+        var ready=new TaskCompletionSource<bool>();
+        Run(async ct=>{await ready.Task;});
+        if(!C<ProgressBar>("Activity").IsIndeterminate||!Btn("Cancel").IsEnabled)throw new Exception("progress start");
+        string initial=C<TextBlock>("Elapsed").Text;
+        var stop=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(1900)};
+        stop.Tick+=(o,e)=>{stop.Stop();ready.SetResult(true);window.Dispatcher.BeginInvoke(new Action(()=>frame.Continue=false),System.Windows.Threading.DispatcherPriority.Background);};stop.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+        if(job!=null||C<ProgressBar>("Activity").IsIndeterminate||C<TextBlock>("Elapsed").Text==initial)throw new Exception("progress end "+(job!=null)+" "+C<ProgressBar>("Activity").IsIndeterminate+" "+initial+" "+C<TextBlock>("Elapsed").Text+" "+C<TextBlock>("Status").Text);
+        if(args.Length==4&&args[3]=="--quota"){
+            UpdateQuota();
+            var wait=new System.Windows.Threading.DispatcherFrame();
+            var poll=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(100)};
+            poll.Tick+=(o,e)=>{if(!readingQuota){poll.Stop();wait.Continue=false;}};poll.Start();
+            System.Windows.Threading.Dispatcher.PushFrame(wait);
+            var value=C<TextBlock>("Quota").Text;
+            Console.WriteLine(value);
+            if(!value.Contains("%"))throw new Exception("quota");
+        }
+        var testSource=new WriteableBitmap(7680,4320,96,96,System.Windows.Media.PixelFormats.Gray8,null);
+        testSource.Freeze();
+        if(UploadCopy(testSource,Path.Combine(Root,"large.png"),MainUploadLimit)!="3072 × 1728"||
+           UploadCopy(testSource,Path.Combine(Root,"portrait.png"),FaceUploadLimit)!="1536 × 864"||
+           UploadCopy(testSource,Path.Combine(Root,"layout-test.png"),LayoutUploadLimit)!="1024 × 576"||
+           ForUpload(Load(args[1]),LayoutUploadLimit).PixelWidth!=512||
+           testSource.PixelWidth!=7680)throw new Exception("resize");
+        var missing=new Codex.Events{Id=Guid.NewGuid().ToString(),Done=true};
+        missing.Read(@"{""type"":""item.completed"",""item"":{""type"":""agent_message"",""phase"":""final_answer"",""text"":""test reason""}}",Report);
+        try{missing.Resolve(Root);throw new Exception("missing image accepted");}
+        catch(GenerationError err){if(!err.Detail.Contains("test reason"))throw;}
+        var ev=new Codex.Events();
+        ev.Read(@"{""type"":""turn.completed"",""usage"":{""input_tokens"":50166,""cached_input_tokens"":31800,""cache_write_input_tokens"":0,""output_tokens"":498,""reasoning_output_tokens"":9}}",Report);
+        if(!ev.Done||ev.Usage==null||ev.Usage.input_tokens+ev.Usage.output_tokens!=50664||ev.Usage.cached_input_tokens!=31800)throw new Exception("usage");
+        if(TokenCount.Parse("{}")!=null)throw new Exception("missing usage");
+        for(int i=0;i<10;i++){
+            Menu("Pose").SelectedIndex=i;
+            string text=Compose("カスタム","4:3","",i);
+            if(!text.Contains(directions[i])||!text.Contains("三面図"))throw new Exception("Pose");
+        }
+        Menu("Pose").SelectedIndex=0;
+        for(int i=0;i<purposes.Length;i++){
+            Menu("Purpose").SelectedIndex=i;
+            if(!Compose("","4:3","",0).Contains(purposes[i])||Check("Transparent").IsChecked!=(i==1||i==2))throw new Exception("purpose");
+        }
+        Menu("Purpose").SelectedIndex=1;
+        for(int i=0;i<battleMoves.Length;i++){
+            Menu("Pose").SelectedIndex=i;
+            string p=Compose("","4:3","",i);
+            if(!p.Contains(battleMoves[i])||!p.Contains("バストアップで描く")||p.Contains("似合う背景を生成")||!p.Contains("transparent_background"))throw new Exception("battle");
+        }
+        Menu("Angle").SelectedItem="真横から";
+        foreach(int attack in new[]{1,3}){
+            string side=Compose("","1:1","",attack);
+            if(side.Contains("上半身をひねり")||side.Contains("片拳をカメラに向けて")||!side.Contains("鼻先と胸")||!side.Contains("攻撃対象"))throw new Exception("side attack");
+        }
+        Menu("Gaze").SelectedIndex=1;
+        if(Compose("","1:1","",1).Contains("攻撃対象"))throw new Exception("gaze");
+        Menu("Purpose").SelectedIndex=0;
+        if(Compose("","1:1","",2).Contains("鼻先と胸"))throw new Exception("turn");
+        RestoreShot(null);Menu("Purpose").SelectedIndex=1;
+        Check("Transparent").IsChecked=false;
+        Menu("Framing").SelectedIndex=1;
+        string full=Compose("","4:3","",1);
+        if(full.Contains("transparent_background")||full.Contains("バストアップで描く")||!full.Contains("全身"))throw new Exception("override");
+        Menu("Framing").SelectedIndex=0;
+        Menu("Purpose").SelectedIndex=0;
+        var transparentSample=new WriteableBitmap(20,20,96,96,System.Windows.Media.PixelFormats.Bgra32,null);
+        var testPng=Path.Combine(Root,"alpha.png");
+        Save(transparentSample,testPng);
+        var pngData=new DataObject();
+        pngData.SetData("PNG",new MemoryStream(File.ReadAllBytes(testPng)));
+        if(!HasTransparency(ReadImageData(pngData)))throw new Exception("clipboard transparency");
+        var bitmapData=new DataObject();
+        bitmapData.SetImage(Load(args[1]));
+        PasteImage("DropArea",bitmapData);
+        if(source==null||source.PixelWidth!=512||bridgeSheet)throw new Exception("paste source");
+        var fileData=new DataObject(DataFormats.FileDrop,new[]{args[2]});
+        PasteImage("FaceArea",fileData);
+        if(face==null)throw new Exception("paste face");
+        Check("LockFace").IsChecked=true;
+        PasteImage("FaceArea",pngData);
+        if(face.PixelWidth!=512)throw new Exception("paste lock");
+        Check("LockFace").IsChecked=false;Check("Consent").IsChecked=true;
+        PasteImage("LayoutArea",pngData);
+        if(layoutImage==null||layoutImage.PixelWidth!=20||Check("Consent").IsChecked==true)throw new Exception("paste layout");
+        PasteImage("DropArea",new DataObject(DataFormats.Text,"test"));
+        if(layoutImage==null)throw new Exception("paste text");
+        PasteImage("DropArea",bitmapData);
+        if(face!=null||layoutImage!=null)throw new Exception("paste reset");
+        if(!HasTransparency(Load(testPng))||HasTransparency(Load(args[1])))throw new Exception("png alpha");
+        if(!ShotInstructions().Contains("90%・寄り"))throw new Exception("shot defaults");
+        Menu("Purpose").SelectedItem="一枚絵イラスト";
+        Menu("Framing").SelectedIndex=1;
+        Menu("Coverage").SelectedIndex=0;
+        string illustration=Compose("","4:3","",0);
+        if(!illustration.Contains("70%・ゆったり")||!illustration.Contains("頭頂から靴底")||illustration.Contains("実際に撮影したような"))throw new Exception("illustration");
+        string originalPrompt=opt.Prompt;
+        opt.Prompt+="\n- 写真撮影のような魅力的なカメラアングルと構図にする。\n- 3Dアバターを実際に撮影したような魅力的な画像を目指す。\n- 横長4:3を基本とする。\n- 背景に夕陽を入れる。";
+        Menu("Purpose").SelectedIndex=0;
+        Menu("Coverage").SelectedIndex=3;
+        Menu("Angle").SelectedItem="斜め45度";
+        Menu("Expression").SelectedItem="クールな表情";
+        Menu("Gaze").SelectedItem="カメラから少し外す";
+        Menu("Proportion").SelectedItem="約7頭身・小顔";
+        Menu("Purpose").SelectedIndex=0;
+        var oldPreset=Snapshot("旧版");
+        oldPreset.Shot["Composition"]="対角線構図";
+        RestoreShot(null);ApplyPreferences(oldPreset);
+        string fullPrompt=Compose("AIにおまかせ","1:1","",0);
+        if(SelectedShot().ContainsKey("Composition")||fullPrompt.Contains("対角線")||fullPrompt.Contains("後ろ脚")||
+            !fullPrompt.Contains("98%・画面いっぱい")||!fullPrompt.Contains("合計約2%")||!fullPrompt.Contains(directions[0])||
+            !fullPrompt.Contains("背景に夕陽")||fullPrompt.Contains("写真撮影のような"))throw new Exception("legacy preset coverage");
+        opt.Prompt=originalPrompt;
+        RestoreShot(null);
+        foreach(var pair in shotOptions){
+            for(int i=1;i<pair.Value.Length;i++){
+                Menu(pair.Key).SelectedIndex=i;
+                if(!Compose("","4:3","",0).Contains(shotLabels[pair.Key]+"："+pair.Value[i]))throw new Exception(pair.Key);
+            }
+            Menu(pair.Key).SelectedIndex=1;
+        }
+        Menu("Framing").SelectedIndex=3;
+        Menu("Purpose").SelectedIndex=1;Menu("Pose").SelectedIndex=1;
+        if(Menu("Expression").Items.Count!=36)throw new Exception("battle expression count");
+        for(int i=0;i<combatExpressions.Length;i++){
+            Menu("Expression").SelectedItem=combatExpressions[i];
+            if(!Compose("","4:3","",0).Contains(combatDetails[i]))throw new Exception("battle expression");
+        }
+        Menu("Purpose").SelectedIndex=0;
+        if(Menu("Expression").Items.Count!=10||Menu("Expression").SelectedIndex!=0)throw new Exception("regular expression");
+        Menu("Purpose").SelectedIndex=1;Menu("Pose").SelectedIndex=1;
+        Menu("Expression").SelectedItem="不敵な笑み";
+        Menu("Proportion").SelectedIndex=3;
+        Menu("Coverage").SelectedIndex=3;var savedShot=SelectedShot();
+        Open(args[1]);if(Btn("Go").IsEnabled)throw new Exception("consent");
+        if(Compose("","4:3","",0).Contains("2枚目"))throw new Exception("single");
+        Check("Consent").IsChecked=true;SetLayoutReference(args[2]);
+        string layoutPrompt=CaptureEntry().Prompt;
+        if(Check("Consent").IsChecked==true||Menu("Pose").IsEnabled||!layoutPrompt.Contains("2枚目は構図専用")||
+            !layoutPrompt.Contains("同一人物を左右")||!layoutPrompt.Contains("不敵な笑み")||
+            layoutPrompt.Contains("一人のキャラクター")||layoutPrompt.Contains("参照画像は1枚")||
+            layoutPrompt.Contains("画面占有率：")||layoutPrompt.Contains("ポーズ：")||layoutPrompt.Contains("カメラアングル：")||
+            layoutPrompt.Contains("撮影範囲："))throw new Exception("layout reference");
+        SetLayoutReference(null);
+        if(!Menu("Pose").IsEnabled||!CaptureEntry().Prompt.Contains("98%"))throw new Exception("restore controls");
+        SetLayoutReference(args[2]);Open(args[1]);
+        if(layoutImage!=null)throw new Exception("layout leaked to new avatar");
+        Check("Consent").IsChecked=true;SetFace(args[2]);
+        if(Btn("Go").IsEnabled||face==null||!Compose("","4:3","",0).Contains("2枚目の顔に差し替え"))throw new Exception("add face");
+        for(int i=0;i<3;i++){
+            Check("Consent").IsChecked=true;Menu("Scope").SelectedIndex=i;
+            if(i>0&&Btn("Go").IsEnabled)throw new Exception("scope consent");
+            if(!CaptureEntry().Prompt.Contains(scopeInstructions[i])||CaptureEntry().FaceScope!=scopes[i])throw new Exception("scope prompt");
+        }
+        Menu("Scope").SelectedIndex=1;
+        string seven=Compose("","4:3","",0);
+        if(!seven.Contains("約7頭身")||!seven.Contains("胴をコンパクト")||seven.Contains("体型を維持")||seven.Contains("髪型・体型・衣装"))throw new Exception("proportion");
+        Check("LockFace").IsChecked=true;
+        var originalFace=face;
+        Check("Consent").IsChecked=true;Open(args[1]);SetFace(args[1]);
+        if(Scope!=1||Btn("Go").IsEnabled||face!=originalFace||Btn("ClearFace").IsEnabled)throw new Exception("lock");
+        result=Load(args[2]);Preview();Refresh();Report("生成結果の表示テスト ・ 自作の図形サンプル");window.UpdateLayout();
+        Box("OutfitTags").Text="Street, Jacket, Wide_Pants, Boots, Black";window.UpdateLayout();
+        var shot=new RenderTargetBitmap(1240,875,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        shot.Render(window);Save(shot,Path.Combine(Root,"screen.png"));
+        if(C<Expander>("AvatarPanel").IsExpanded||Btn("AnalyzeTags").IsEnabled)throw new Exception("compact UI");
+        var checkAt=Btn("TagActions").TranslatePoint(new Point(),window);
+        var tagAt=Btn("AnalyzeTags").TranslatePoint(new Point(0,Btn("AnalyzeTags").ActualHeight),window);
+        if(Math.Abs(checkAt.X-tagAt.X)>190||Math.Abs(checkAt.Y-tagAt.Y)>40)throw new Exception("tag button spacing");
+        if(C<WrapPanel>("TagChips").Children.Count!=5)throw new Exception("chips");
+        Btn("EditTags").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));window.UpdateLayout();
+        if(!Box("OutfitTags").IsVisible)throw new Exception("tag edit");
+        Btn("TagActions").Focus();window.UpdateLayout();
+        if(!Btn("EditTags").IsVisible)throw new Exception("tag display");
+        var oldWidth=window.Width;var oldHeight=window.Height;
+        window.Width=window.MinWidth;window.Height=window.MinHeight;window.UpdateLayout();
+        var small=new RenderTargetBitmap(980,690,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        small.Render(window);Save(small,Path.Combine(Root,"small.png"));
+        if(C<Grid>("ResultArea").ActualHeight<130||Btn("Go").ActualWidth<180||Btn("Go").TranslatePoint(new Point(Btn("Go").ActualWidth,0),window).X>window.ActualWidth-20)throw new Exception("small window");
+        window.Width=oldWidth;window.Height=oldHeight;Box("OutfitTags").Clear();window.UpdateLayout();
+        Btn("TagActions").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.UpdateLayout();
+        Check("Consent").IsChecked=true;if(!Btn("Go").IsEnabled||!Btn("AnalyzeTags").IsEnabled)throw new Exception("enable");
+        Check("LockFace").IsChecked=false;
+        SetFace(null);if(face!=null||Btn("Go").IsEnabled)throw new Exception("remove");
+        SetFace(args[2]);Check("Consent").IsChecked=true;
+        Open(args[1]);if(Btn("Go").IsEnabled||face!=null)throw new Exception("reset");
+        result=Load(args[2]);Menu("Ratio").SelectedItem="1:1";Check("Crop").IsChecked=true;Preview();
+        var b=(BitmapSource)C<Image>("Result").Source;
+        Save(b,Path.Combine(Root,"test.png"));
+        if(b.PixelWidth!=b.PixelHeight)throw new Exception("crop");
+        if(Check("Crop").Visibility!=Visibility.Visible||C<Slider>("Position").Visibility!=Visibility.Visible)throw new Exception("crop mismatch");
+        var original=result;
+        foreach(string ratio in Menu("Ratio").Items){
+            var dimensions=ratio.Split(':').Select(int.Parse).ToArray();
+            result=new CroppedBitmap(original,new Int32Rect(0,0,dimensions[0]*16,dimensions[1]*16));
+            Menu("Ratio").SelectedItem=ratio=="1:1"?"4:3":"1:1";
+            Menu("Ratio").SelectedItem=ratio;
+            if(Check("Crop").Visibility!=Visibility.Collapsed||C<Slider>("Position").Visibility!=Visibility.Collapsed||
+                C<Image>("Result").Source!=result)throw new Exception("matched ratio "+ratio);
+            result=new CroppedBitmap(original,new Int32Rect(0,0,dimensions[0]*16+1,dimensions[1]*16));
+            Preview();
+            if(Check("Crop").Visibility!=Visibility.Visible)throw new Exception("one pixel mismatch "+ratio);
+        }
+        result=null;Preview();
+        if(Check("Crop").Visibility!=Visibility.Collapsed||C<Slider>("Position").Visibility!=Visibility.Collapsed)throw new Exception("empty crop");
+        result=original;Menu("Ratio").SelectedItem="1:1";Preview();
+        Prefs();string previous=Projects;
+        Box("ProjectsPath").Text=Path.Combine(Root,"別の 履歴");
+        ApplyOptions();
+        if(Projects==previous||!Directory.Exists(Projects)||json.Deserialize<Options>(File.ReadAllText(SettingsFile)).HistoryFolder!=Projects)throw new Exception("history setting");
+        project=Directory.CreateDirectory(Path.Combine(Projects,Guid.NewGuid().ToString("N"))).FullName;
+        Save(source,Path.Combine(project,"source.png")); Save(result,Path.Combine(project,"result.png"));Save(originalFace,Path.Combine(project,"face.png"));
+        Write(Path.Combine(project,"metadata.json"),new Entry{FaceScope=scopes[2],Purpose=purposes[1],Transparent=true,Shot=savedShot,Face="face.png",Style="カスタム",Ratio="4:3",Accepted=true,Usage=ev.Usage,Pose=battlePoses[3]});
+        RestoreShot(null);Menu("Purpose").SelectedIndex=0;
+        History();
+        var rows=C<ListBox>("List");
+        Box("Search").Text="no-such-avatar";
+        if(rows.Items.Count!=0)throw new Exception("search");
+        Box("Search").Text="カスタム";
+        Check("Stars").IsChecked=true;
+        if(rows.Items.Count!=1)throw new Exception("filter");
+        rows.SelectedIndex=0;
+        window.UpdateLayout();
+        var waitFrame=new System.Windows.Threading.DispatcherFrame();
+        var waitTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(450)};
+        waitTimer.Tick+=(o,e)=>{waitTimer.Stop();waitFrame.Continue=false;};
+        waitTimer.Start();System.Windows.Threading.Dispatcher.PushFrame(waitFrame);
+        var row=(ListBoxItem)rows.SelectedItem;
+        if(row.ToolTip!=null)throw new Exception("history tooltip");
+        if(((Image)row.Template.FindName("PreviewImage",row)).Source==null)throw new Exception("preview");
+        var recordShot=new RenderTargetBitmap(696,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
+        recordShot.Render(window);Save(recordShot,Path.Combine(Root,"records.png"));
+        Btn("StarRecord").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(rows.Items.Count!=0)throw new Exception("unstar");
+        Btn("ClearSearch").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        rows.SelectedIndex=0;
+        Btn("StarRecord").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        History();C<ListBox>("List").SelectedIndex=0;Restore();
+        if(savedShot.Any(p=>SelectedShot()[p.Key]!=p.Value))throw new Exception("shot restore");
+        if(Scope!=2||!Battle||Check("Transparent").IsChecked!=true||face==null||Menu("Pose").SelectedIndex!=3||current.Usage.output_tokens!=498||!current.Accepted||Btn("Go").IsEnabled||result==null)throw new Exception("history");
+        Box("Extra").Text="test";
+        SavePreset("Profile");
+        Write(LastSettings,Snapshot());
+        Menu("Purpose").SelectedIndex=0;
+        ApplyPreferences(json.Deserialize<Preferences>(File.ReadAllText(LastSettings)));
+        if(!Battle||Menu("Pose").SelectedIndex!=3||Check("Consent").IsChecked==true||File.ReadAllText(LastSettings).Contains("test"))throw new Exception("last settings");
+        Box("Extra").Clear();
+        ApplyPreferences(json.Deserialize<Preferences>(File.ReadAllText(Path.Combine(PresetFolder,"preset-Profile.json"))));
+        if(Box("Extra").Text!="test")throw new Exception("preset");
+        Box("Extra").Clear();
+        string metadata=Path.Combine(project,"metadata.json");
+        var png=File.ReadAllBytes(Path.Combine(project,"result.png"));
+        Box("OutfitTags").Text="Street, Cool";
+        SaveHistoryTags();
+        var retagged=json.Deserialize<Entry>(File.ReadAllText(metadata));
+        if(retagged.Tags!="Street, Cool"||retagged.Usage.output_tokens!=498||!retagged.Accepted||
+            !png.SequenceEqual(File.ReadAllBytes(Path.Combine(project,"result.png"))))throw new Exception("tag history");
+        if(!C<TextBlock>("Usage").Text.Contains(50664.ToString("N0")))throw new Exception("usage display");
+        Write(Path.Combine(project,"metadata.json"),new Entry{Style="カスタム",Ratio="4:3"});
+        History();C<ListBox>("List").SelectedIndex=0;Restore();
+        if(Scope!=0||Battle||Check("Transparent").IsChecked==true||!ShotInstructions().Contains("90%・寄り")||face!=null||Menu("Pose").SelectedIndex!=0||!C<TextBlock>("Usage").Text.Contains("記録なし"))throw new Exception("legacy");
+        History();C<ListBox>("List").SelectedIndex=0;
+        string originalDir=project;
+        DeleteSelected(q=>false,d=>{throw new Exception("cancel ignored");});
+        if(!Directory.Exists(originalDir))throw new Exception("cancel delete");
+        string extra=Path.Combine(originalDir,"unrelated.png");
+        File.WriteAllText(extra,"test");
+        bool rejected=false;
+        try{DeleteSelected(q=>true,d=>{throw new Exception("unsafe");});}
+        catch(Exception error){rejected=error.Message.Contains("履歴以外");}
+        if(!rejected)throw new Exception("unexpected files");
+        File.Move(extra,Path.Combine(Root,"other.png"));
+        DeleteSelected(q=>true,d=>Directory.Move(d,Path.Combine(Root,"mockRecycle")));
+        if(C<ListBox>("List").Items.Count!=0||project!=null||result!=null||!File.Exists(Path.Combine(Root,"mockRecycle","metadata.json")))throw new Exception("delete");
+        TestManual(args);
+        string id=Guid.NewGuid().ToString("N");
+        string dir=Directory.CreateDirectory(Path.Combine(Root,"Bridge",id)).FullName;
+        Write(Path.Combine(dir,"request.json"),new {avatar="試験"});
+        foreach(string file in new[]{"source.png","face.png"})File.Copy(args[1],Path.Combine(dir,file));
+        ConnectUnity(id);
+        if(CanClean(new DirectoryInfo(dir),DateTime.UtcNow.AddDays(1)))throw new Exception("active cleanup");
+        var old=Directory.CreateDirectory(Path.Combine(BridgeFolder,Guid.NewGuid().ToString("N")));
+        foreach(string file in new[]{"source.png","request.json"})File.Copy(Path.Combine(dir,file),Path.Combine(old.FullName,file));
+        if(!CanClean(new DirectoryInfo(old.FullName),DateTime.UtcNow.AddDays(1))||CanClean(new DirectoryInfo(old.FullName),DateTime.UtcNow.AddDays(-7)))throw new Exception("age");
+        File.WriteAllText(Path.Combine(old.FullName,"unrelated.txt"),"test");
+        if(CanClean(new DirectoryInfo(old.FullName),DateTime.UtcNow.AddDays(1)))throw new Exception("foreign file");
+        window.Dispatcher.BeginInvoke(new Action(()=>{foreach(Window w in window.OwnedWindows.Cast<Window>().ToArray())w.Close();}));
+        ManageSessions();
+        Box("OutfitTags").Text="Street, Cool";
+        SendUnity(true);
+        if(File.Exists(Path.Combine(dir,"result.png"))||!File.ReadAllText(Path.Combine(dir,"ready.txt")).StartsWith("tags-")||
+           File.ReadAllText(Path.Combine(dir,"tags.txt"))!="Street, Cool")throw new Exception("tags only");
+        if(source==null||face==null||Box("Avatar").Text!="試験"||Check("Consent").IsChecked==true)throw new Exception("bridge input");
+        Menu("Scope").SelectedIndex=2;
+        StoreReference("試験A");
+        SetFace(args[2]);
+        Menu("Scope").SelectedIndex=0;
+        StoreReference("試験B");
+        Btn("OpenFaces").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));window.UpdateLayout();
+        if(!C<ListBox>("SavedReferences").IsVisible)throw new Exception("library hidden");
+        var gallery=new RenderTargetBitmap(1240,875,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        gallery.Render(window);Save(gallery,Path.Combine(Root,"faces.png"));
+        ReloadLibrary();
+        if(C<ListBox>("SavedReferences").Items.Count!=2||SelectedReference.Thumb==null)throw new Exception("face library");
+        Check("Consent").IsChecked=true;
+        UseSavedReference();
+        if(!C<Grid>("Editor").IsVisible||Scope!=2||Check("Consent").IsChecked==true||face.PixelWidth!=source.PixelWidth)throw new Exception("saved face");
+        C<ListBox>("SavedReferences").SelectedIndex=1;
+        UseSavedReference();
+        if(Scope!=0||face.PixelWidth!=512)throw new Exception("face B");
+        File.Delete(SelectedReference.FilePath);
+        ReloadLibrary();
+        if(C<ListBox>("SavedReferences").Items.Count!=1||face==null)throw new Exception("remove saved face");
+        var keptFace=face;
+        SetLayoutReference(args[2]);
+        Btn("OpenLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(!layoutLibrary||SelectedReference!=null||!Btn("SaveReference").IsEnabled)throw new Exception("layout library isolation");
+        StoreReference("試験A");
+        StoreReference("試験B");
+        string layoutPath=SelectedReference.FilePath;
+        Btn("CloseLibrary").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        SetLayoutReference(null);
+        Check("LockFace").IsChecked=true;
+        Check("Consent").IsChecked=true;
+        OpenLibrary(true);window.UpdateLayout();
+        if(!Btn("UseReference").IsEnabled||Btn("SaveReference").IsEnabled||SelectedReference.Thumb==null)throw new Exception("layout selection");
+        Btn("UseReference").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(layoutImage==null||face!=keptFace||Check("Consent").IsChecked==true)throw new Exception("layout apply");
+        File.Delete(layoutPath);OpenLibrary(false);
+        if(C<ListBox>("SavedReferences").Items.Count!=1||Btn("UseReference").IsEnabled)throw new Exception("face isolation");
+        Show("Editor");Check("LockFace").IsChecked=false;SetLayoutReference(null);
+        C<Image>("Result").Source=Load(args[2]);
+        string suggested=SuggestedTags("TAGS: Gothic, gothic, Lolita, Street, Dress, unknown, Black, White",ReadTags());
+        if(suggested!="Gothic, Dress, Black")throw new Exception("tag filter "+suggested);
+        string initialDictionary=File.ReadAllText(DictionaryFile());
+        var oldGroups=ReadTags();
+        oldGroups.First(g=>g.category=="ボトムス").tags=new[]{"Skirt","Pants","Shorts","Jeans","Hakama","Leggings"};
+        Write(DictionaryFile(),oldGroups);
+        var upgraded=ReadTags();
+        if(Directory.GetFiles(Root,"tags.json.*.bak").Length!=1||!TagPrompt(upgraded).Contains("太もも丈"))throw new Exception("bottom upgrade");
+        foreach(var item in LengthTags){
+            if(SuggestedTags("TAGS: "+item.Value+", "+item.Key.ToLowerInvariant(),upgraded)!=item.Key)throw new Exception("length "+item.Key);
+        }
+        if(SuggestedTags("TAGS: Shorts, Short Pants, Pants",upgraded)!="ShortPants"||
+           SuggestedTags("TAGS: mini_skirt, LongSkirt",upgraded)!="MiniSkirt")throw new Exception("length aliases");
+        File.WriteAllText(DictionaryFile(),initialDictionary.Replace("Gothic","Example Style"));
+        if(SuggestedTags("TAGS: Gothic, Example Style",ReadTags())!="Example Style")throw new Exception("dictionary reload");
+        File.WriteAllText(DictionaryFile(),initialDictionary);
+        if(SuggestedTags("TAGS: Winter, Ribbon, School, Gothic, Cute, Cool, Uniform, Blazer, Shirt, Skirt, Jeans, Black",ReadTags())!="School, Uniform, Blazer, Skirt, Black, Ribbon")throw new Exception("tag limit");
+        if(SuggestedTags("TAGS: Cute, Cool, Street, Hoodie, Black, Pants, Chain",ReadTags())!="Street, Hoodie, Pants, Black, Chain")throw new Exception("five tags");
+        if(SuggestedTags("TAGS: Cute, Kimono, Red",ReadTags())!="Kimono, Red")throw new Exception("short tags");
+        Write(DictionaryFile(),new[]{
+            new TagGroup{category="雰囲気",max=2,tags=new[]{"Cool"}},
+            new TagGroup{category="衣装",max=2,tags=new[]{"Uniform","Shirt","Custom Outfit"}},
+            new TagGroup{category="ボトムス",max=2,tags=new[]{"Pants","Shorts"}}
+        });
+        var migrated=ReadTags();
+        if(SuggestedTags("TAGS: Cool, Custom Outfit, Shirt, Pants, Shorts",migrated)!="Custom Outfit, Shirt, Pants"||
+           !File.ReadAllText(DictionaryFile()).Contains("トップス")||Directory.GetFiles(Root,"tags.json.*.bak").Length!=2)
+            throw new Exception("dictionary migration");
+        File.WriteAllText(DictionaryFile(),initialDictionary);
+        Box("OutfitTags").Text="TAGS: "+suggested;
+        ReturnToUnity();
+        if(File.ReadAllText(Path.Combine(dir,"tags.txt"))!=suggested)throw new Exception("tag transfer");
+        if(Load(Path.Combine(dir,"result.png")).PixelWidth!=512)throw new Exception("bridge output");
+        var beforeTags=File.ReadAllBytes(Path.Combine(dir,"result.png"));
+        SendUnity(true);
+        if(!beforeTags.SequenceEqual(File.ReadAllBytes(Path.Combine(dir,"result.png"))))throw new Exception("image replaced");
+        string first=pendingReceipt;
+        File.WriteAllText(Path.Combine(dir,"received.txt"),first);
+        CheckReceipt();
+        if(pendingReceipt!=null)throw new Exception("receipt");
+        Box("OutfitTags").Text="Pink";
+        C<Image>("Result").Source=new CroppedBitmap(Load(args[2]),new Int32Rect(0,0,128,128));
+        ReturnToUnity();
+        CheckReceipt();
+        if(pendingReceipt==null||pendingReceipt==first||File.ReadAllText(Path.Combine(dir,"tags.txt"))!="Pink"||
+           Load(Path.Combine(dir,"result.png")).PixelWidth!=128||Btn("UnityReturn").Visibility!=Visibility.Visible)throw new Exception("resend");
+        File.Delete(Path.Combine(dir,"studio.ok"));
+        ForwardUnity(inbox,id);
+        ReceiveUnity(inbox);
+        if(!File.Exists(Path.Combine(dir,"studio.ok"))||Box("OutfitTags").Text!="Pink")throw new Exception("reconnect");
+        string next=Guid.NewGuid().ToString("N");
+        string second=Directory.CreateDirectory(Path.Combine(Root,"Bridge",next)).FullName;
+        Write(Path.Combine(second,"request.json"),new {avatar="再撮影"});
+        string sheetPath=Path.Combine(second,"source.png");
+        Save(new CroppedBitmap(Load(args[1]),new Int32Rect(0,100,510,170)),sheetPath);
+        var child=new System.Diagnostics.ProcessStartInfo(Assembly.GetExecutingAssembly().Location,"--unity "+next){UseShellExecute=false};
+        child.EnvironmentVariables["STUDIO_TEST_ROOT"]=Root;
+        using(var process=System.Diagnostics.Process.Start(child)){
+            if(!process.WaitForExit(8000)){process.Kill();throw new Exception("second window");}
+            if(process.ExitCode!=0)throw new Exception("forward");
+        }
+        ReceiveUnity(inbox);
+        window.UpdateLayout();
+        if(!C<Grid>("Views").IsVisible||!CaptureEntry().BridgeSheet)throw new Exception("bridge preview");
+        var split=new RenderTargetBitmap(1240,875,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        split.Render(window);Save(split,Path.Combine(Root,"split.png"));
+        Btn("ViewLeft").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(((CroppedBitmap)C<Image>("PhotoMain").Source).SourceRect.X!=170||source.PixelWidth!=510)throw new Exception("side");
+        Btn("ViewRight").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(C<TextBlock>("LabelMain").Text!="背面"||((CroppedBitmap)C<Image>("PhotoMain").Source).SourceRect.X!=340)throw new Exception("back");
+        Open(sheetPath);
+        if(bridgeSheet||C<Image>("SourceImage").Source!=source||C<Grid>("Views").IsVisible)throw new Exception("manual sheet");
+        if(unityDir!=second||face!=null||Box("Avatar").Text!="再撮影"||window.Title.Contains("試験"))throw new Exception("reuse");
+        window.Close();
+        Console.WriteLine("PASS "+Root+" END");
+    }
+#endif
+}

@@ -1,0 +1,143 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+
+class Entry {
+    public string Tags,Avatar,Style,Ratio,Prompt,Extra,Engine,Date;
+    public bool Accepted,BridgeSheet;
+    public string Pose,Purpose;
+    public bool Transparent;
+    public Dictionary<string,string> Shot;
+    public TokenCount Usage;
+    public string Consumption {get{return Engine=="ChatGPT / 手動"?"手動・使用量取得不可":Usage==null?"記録なし":Usage.ToString();}}
+    public string Face,FaceScope,Layout;
+    public string Source="source.png",Result="result.png";
+    public string Heading {get{return (Accepted?"★  ":"")+(String.IsNullOrWhiteSpace(Avatar)?"名前なし":Avatar)+"    "+Date;}}
+    public string Summary {get{return String.Join("   /   ",new[]{Purpose??"アバターサムネイル",Style,Pose,Ratio,Transparent?"透過":null}.Where(s=>!String.IsNullOrEmpty(s)));}}
+    public string Keywords {get{return Tags??"";}}
+    public override string ToString(){return (Accepted?"★ ":"　 ")+Date+"    "+Avatar+"    "+Style+"    "+Ratio+"    "+(Purpose??"アバターサムネイル")+(Transparent?"（透過指定）":"")+"    "+(Pose??"未指定")+"    "+Consumption;}
+}
+
+partial class Studio {
+    void SetupHistory(){
+        Box("Search").TextChanged+=(o,e)=>FilterHistory();
+        Check("Stars").Checked+=(o,e)=>FilterHistory();
+        Check("Stars").Unchecked+=(o,e)=>FilterHistory();
+        Click("ClearSearch",()=>{Box("Search").Clear();Check("Stars").IsChecked=false;});
+        Click("StarRecord",()=>{
+            var row=C<ListBox>("List").SelectedItem as ListBoxItem;
+            if(row==null)return;
+            string dir=(string)row.Tag;
+            var saved=(Entry)row.Content;
+            string file=Path.Combine(dir,"metadata.json");
+            var record=json.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));
+            record["Accepted"]=!saved.Accepted;
+            Write(file,record);
+            saved.Accepted=!saved.Accepted;
+            if(project==dir&&current!=null)current.Accepted=saved.Accepted;
+            row.Content=null;row.Content=saved;
+            FilterHistory();
+        });
+    }
+    void FilterHistory(){
+        var list=C<ListBox>("List");
+        string[] words=Box("Search").Text.Split(new[]{' ','　',','},StringSplitOptions.RemoveEmptyEntries);
+        bool stars=Check("Stars").IsChecked==true;
+        list.Items.Filter=o=>{
+            var entry=(Entry)((ListBoxItem)o).Content;
+            if(entry==null||stars&&!entry.Accepted)return false;
+            string value=entry.Heading+" "+entry.Summary+" "+entry.Keywords+" "+entry.Extra;
+            return words.All(w=>value.IndexOf(w,StringComparison.OrdinalIgnoreCase)>=0);
+        };
+        C<TextBlock>("Count").Text=list.Items.Count+" 件";
+    }
+    static async void LoadHistoryPreview(object sender,RoutedEventArgs e){
+        var row=(ListBoxItem)sender;
+        var image=row.Template.FindName("PreviewImage",row) as Image;
+        if(image==null||image.Source!=null)return;
+        string path=Path.Combine((string)row.Tag,"result.png");
+        try{
+            var thumb=await System.Threading.Tasks.Task.Run(()=>{
+                using(var stream=File.OpenRead(path)){
+                    var b=new BitmapImage();
+                    b.BeginInit();b.DecodePixelWidth=224;b.CacheOption=BitmapCacheOption.OnLoad;
+                    b.StreamSource=stream;b.EndInit();b.Freeze();return b;
+                }
+            });
+            if(row.IsLoaded)image.Source=thumb;
+        }catch(Exception){image.ToolTip="プレビューを読み込めませんでした。";}
+    }
+    void History(){
+        var list=C<ListBox>("List");list.Items.Clear();
+        if(!Directory.Exists(Projects))throw new Exception("履歴の保存先に接続できません。設定で保存先を確認してください。");
+        foreach(string d in Directory.GetDirectories(Projects).OrderByDescending(Directory.GetCreationTimeUtc)){
+            Guid projectId;
+            if(!Guid.TryParseExact(Path.GetFileName(d),"N",out projectId)||(File.GetAttributes(d)&FileAttributes.ReparsePoint)!=0)continue;
+            try{
+                var v=json.Deserialize<Entry>(File.ReadAllText(Path.Combine(d,"metadata.json")));
+                if(v==null)continue;
+                var row=new ListBoxItem{Content=v,Tag=d};
+                row.Loaded+=LoadHistoryPreview;
+                row.Unloaded+=(o,e)=>{var image=row.Template.FindName("PreviewImage",row) as Image;if(image!=null)image.Source=null;};
+                row.MouseDoubleClick+=(o,e)=>Safe(Restore);
+                list.Items.Add(row);
+            }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
+        }
+        FilterHistory();
+        Show("Records");Report("履歴をダブルクリックすると開きます。");
+    }
+    void DeleteSelected(Func<string,bool> confirm,Action<string> recycle){
+        var list=C<ListBox>("List");
+        var item=list.SelectedItem as ListBoxItem;
+        if(item==null||job!=null)return;
+        string dir=Path.GetFullPath((string)item.Tag);
+        var record=(Entry)item.Content;
+        Guid id;
+        if(!String.Equals(Path.GetDirectoryName(dir),Path.GetFullPath(Projects),StringComparison.OrdinalIgnoreCase)
+            ||!Guid.TryParseExact(Path.GetFileName(dir),"N",out id))
+            throw new Exception("履歴フォルダを確認できません。");
+        string question=record.Date+"　"+record.Avatar+(record.Accepted?"（★ 採用済み）":"")+
+            "\nこの履歴1件をWindowsのごみ箱に移しますか？\n\n履歴内の参照画像・生成結果・設定が対象です。\n元ファイルと別途書き出したPNGは残ります。";
+        if(!confirm(question))return;
+        var expected=new[]{"source.png","face.png","layout.png","result.png","metadata.json"};
+        if(new[]{Root,Projects,dir}.Any(p=>(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)
+           ||Directory.GetFileSystemEntries(dir).Any(p=>!expected.Contains(Path.GetFileName(p))||
+                (File.GetAttributes(p)&(FileAttributes.Directory|FileAttributes.ReparsePoint))!=0))
+            throw new Exception("履歴以外のファイルまたはリンクがあるため、削除を中止しました。");
+        recycle(dir);
+        if(Directory.Exists(dir))throw new Exception("履歴を削除できませんでした。");
+        if(String.Equals(project,dir,StringComparison.OrdinalIgnoreCase)){
+            Check("Consent").IsChecked=false;
+            Check("LockFace").IsChecked=false;
+            face=null;SetSource(null,false);
+            Box("Avatar").Clear();Box("Extra").Clear();ResetResult();
+        }
+        list.Items.Remove(item);
+        FilterHistory();
+        Report("履歴を1件削除しました。残り "+list.Items.Count+" 件");
+    }
+    void Restore(){
+        var item=C<ListBox>("List").SelectedItem as ListBoxItem;if(item==null)return;
+        string dir=(string)item.Tag;
+        var img=Load(Path.Combine(dir,"result.png"));
+        var saved=(Entry)item.Content;
+        var restoredLayout=saved.Layout=="layout.png"?Load(Path.Combine(dir,"layout.png")):null;
+        var restoredFace=saved.Face=="face.png"?Load(Path.Combine(dir,"face.png")):null;
+        Check("LockFace").IsChecked=false;
+        Open(Path.Combine(dir,"source.png"),saved.BridgeSheet);face=restoredFace;layoutImage=restoredLayout;
+        Menu("Scope").SelectedIndex=face==null?0:Math.Max(0,Array.IndexOf(scopes,saved.FaceScope));
+        project=dir;current=saved;result=img;
+        Box("OutfitTags").Text=saved.Tags??"";
+        Box("Avatar").Text=current.Avatar;Box("Extra").Text=current.Extra;
+        Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,current.Purpose));
+        RestoreShot(current.Shot);
+        Check("Transparent").IsChecked=current.Transparent;
+        Menu("Pose").SelectedIndex=Math.Max(0,Array.IndexOf(Battle?battlePoses:poses,current.Pose));
+        Menu("StyleList").SelectedItem=current.Style;Menu("Ratio").SelectedItem=current.Ratio;
+        Preview();Show("Editor");Report("履歴を開きました。再生成には現在の基本プロンプトを使用します。");
+    }
+}

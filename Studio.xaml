@@ -1,25 +1,28 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Avatar Thumbnail Studio" Width="1160" Height="875" MinWidth="900" MinHeight="690" WindowStartupLocation="CenterScreen" Background="#101218" Foreground="#EFF1F8" FontFamily="Yu Gothic UI" FontSize="14">
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Avatar Thumbnail Studio" Width="1240" Height="875" MinWidth="980" MinHeight="690" WindowStartupLocation="CenterScreen" Background="#101218" Foreground="#EFF1F8" FontFamily="Yu Gothic UI" FontSize="14">
 <Window.Resources>
 <Style TargetType="TextBox"><Setter Property="Background" Value="#181D27"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#384154"/><Setter Property="Padding" Value="10,7"/><Setter Property="CaretBrush" Value="White"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
 <Style TargetType="ComboBox"><Setter Property="Padding" Value="8,7"/></Style>
 <Style TargetType="Button">
 <Setter Property="Background" Value="#2A3140"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="16,9"/><Setter Property="Cursor" Value="Hand"/>
-<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".38"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".48"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
 </Style>
 <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+<Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+<Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Foreground" Value="#102822"/><Setter Property="Background" Value="#72E6C6"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
 </Window.Resources>
-<DockPanel Margin="26,18">
+<DockPanel Margin="16,12">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
-<Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
+<Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="Presets" DockPanel.Dock="Right" Padding="12,9" Margin="0,0,8,0">プリセット ▾</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
 <ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
-<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v1.9</Run></TextBlock></DockPanel>
-<DockPanel DockPanel.Dock="Bottom" Margin="0,15,0,0"><Button DockPanel.Dock="Right" Name="Save" Background="#386D65">PNG 保存</Button><Button DockPanel.Dock="Right" Name="Accept" Margin="8,0">☆ 採用</Button><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
+<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.4.0</Run></TextBlock></DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <DockPanel>
 <StackPanel Name="ManualTools" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
 <Button Name="Browser" Padding="10,6" Background="#386D65">ChatGPTを開く</Button>
 <Button Name="CopySource" Margin="6,0" Padding="10,6">① メインをコピー</Button>
 <Button Name="CopyFace" Padding="10,6">② 顔をコピー</Button>
+<Button Name="CopyLayout" Margin="6,0,0,0" Padding="10,6" Visibility="Collapsed">構図をコピー</Button>
 <Button Name="Import" Padding="10,6" Margin="6,0,0,0">結果を取り込む</Button>
 </StackPanel>
 <Button Name="RefreshQuota" DockPanel.Dock="Right" Padding="10,5" FontSize="12">残量更新</Button>
@@ -31,60 +34,137 @@
 <ProgressBar Name="Activity" Height="6" VerticalAlignment="Center" Background="#293346" BorderThickness="0" Foreground="#84E3CC"/>
 </DockPanel>
 </StackPanel>
+<TextBlock Name="Notice" DockPanel.Dock="Bottom" Margin="0,6,0,0" FontSize="12" Foreground="#AAB7CD" TextWrapping="Wrap">生成時に画像（長辺上限：メイン3072px・顔1536px・構図1024px）と指示を OpenAI のクラウドに送信します。規約が不明な場合は送信を控えてください。本アプリは規約への適合を保証しません。</TextBlock>
 <Grid Name="Editor" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=DockPanel}}">
-<Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Grid.ColumnDefinitions><ColumnDefinition Width="27*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="41*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="32*"/></Grid.ColumnDefinitions>
+<Grid.Resources>
+<Style TargetType="ComboBox"><Setter Property="Background" Value="White"/><Setter Property="MaxDropDownHeight" Value="320"/><Setter Property="Foreground" Value="#F2F6FB"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+<Grid><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+<ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Name="Frame" Background="#303846" CornerRadius="5" BorderBrush="#47526A" BorderThickness="1"><TextBlock HorizontalAlignment="Right" Margin="0,0,10,0" Foreground="#B5C6DA">▾</TextBlock></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#77D9BF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
+<TextBlock IsHitTestVisible="False" Margin="10,7,24,7" Text="{TemplateBinding Text}" TextTrimming="CharacterEllipsis"/>
+<Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True"><Border Background="{TemplateBinding Background}" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" TextElement.Foreground="#101218"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></Border></Popup>
+</Grid></ControlTemplate></Setter.Value></Setter>
+<Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="#101218"/><Setter Property="Padding" Value="10,5"/></Style></Setter.Value></Setter>
+</Style>
+</Grid.Resources>
 <Border Background="#1A1E28" CornerRadius="12" Padding="16"><DockPanel>
-<DockPanel DockPanel.Dock="Top"><Button Name="Pick" DockPanel.Dock="Right" Padding="12,5">画像を選択</Button><TextBlock FontWeight="SemiBold">01　参照画像</TextBlock></DockPanel>
+<DockPanel DockPanel.Dock="Top"><Button Name="Pick" DockPanel.Dock="Right" Padding="12,5">画像を選択</Button><TextBlock Style="{StaticResource Title}">参照画像</TextBlock></DockPanel>
 <Border DockPanel.Dock="Bottom" Name="FaceArea" AllowDrop="True" Background="#232A37" CornerRadius="8" Padding="9" Margin="0,10,0,0">
-<DockPanel>
-<Image Name="FaceImage" Width="62" Height="62" Margin="0,0,10,0" Visibility="Collapsed"/>
-<Button Name="ClearFace" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="9,6" Margin="5,0,0,0">解除</Button>
-<Button Name="PickFace" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="10,6">追加</Button>
-<StackPanel VerticalAlignment="Center">
+<StackPanel>
 <WrapPanel><TextBlock FontWeight="SemiBold" Margin="0,0,8,0">顔アップ（任意）</TextBlock>
 <CheckBox Name="LockFace" Foreground="#84E3CC" ToolTip="二面図・三面図を変更しても顔アップを保持します。履歴を開くと固定は解除されます。">固定</CheckBox></WrapPanel>
+<Grid Margin="0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="118"/></Grid.ColumnDefinitions>
+<Button Name="PickFace" Padding="0" Height="104" Background="#181D27" ToolTip="顔画像を選択"/>
+<Image Name="FaceImage" Height="104" IsHitTestVisible="False" Visibility="Collapsed"/>
+<StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+<Button Name="OpenFaces" Padding="4,9" FontSize="13">顔ライブラリ</Button>
+<Button Name="ClearFace" Background="Transparent" Foreground="#C3CFDE" Padding="4,6">解除</Button>
+</StackPanel></Grid>
 <DockPanel Name="ScopeRow" Margin="0,4,0,0" Visibility="Collapsed"><TextBlock Margin="0,0,6,0" FontSize="12">差し替え範囲</TextBlock><ComboBox Name="Scope" Padding="5,3" FontSize="13" ToolTip="顔のみ：髪・装飾はメイン画像。顔＋髪型：髪色も変更。頭部全体：耳や角、帽子、眼鏡なども変更。"/></DockPanel>
 <TextBlock Name="FaceHint" FontSize="12" Foreground="#B4C4D9" TextWrapping="Wrap"/>
 </StackPanel>
-</DockPanel></Border>
+</Border>
 <Grid Name="DropArea" AllowDrop="True" Background="Transparent" Margin="0,12,0,0">
 <StackPanel Name="Hint" VerticalAlignment="Center" HorizontalAlignment="Center">
 <TextBlock HorizontalAlignment="Center" FontSize="36" Foreground="#84E3CC">＋</TextBlock>
 <TextBlock Margin="0,8">二面図・三面図を1枚でドロップ</TextBlock>
-<TextBlock HorizontalAlignment="Center" Foreground="#99A5BD">PNG  /  JPEG</TextBlock></StackPanel>
-<Image Name="SourceImage"/></Grid></DockPanel></Border>
+<TextBlock HorizontalAlignment="Center" Foreground="#99A5BD">PNG / JPEG ・ Ctrl+V</TextBlock></StackPanel>
+<Image Name="SourceImage"/>
+<Grid Name="Views" Visibility="Collapsed">
+<Grid.RowDefinitions><RowDefinition Height="2*"/><RowDefinition Height="8"/><RowDefinition/></Grid.RowDefinitions>
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Button Name="ViewMain" Grid.ColumnSpan="3" Padding="0" Background="#12161F" ToolTip="クリックで拡大">
+<Button.Template><ControlTemplate TargetType="Button"><Border CornerRadius="6" Background="{TemplateBinding Background}"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+<Grid><Image Name="PhotoMain"/><Border Background="#CA101821" CornerRadius="4" Padding="6,2" Margin="4" HorizontalAlignment="Left" VerticalAlignment="Bottom"><TextBlock Name="LabelMain" FontSize="12" Foreground="White"/></Border></Grid>
+</Button>
+<Button Name="ViewLeft" Grid.Row="2" Grid.Column="0" Padding="0" Background="#12161F" ToolTip="クリックで上の画像と入れ替え">
+<Button.Template><ControlTemplate TargetType="Button"><Border CornerRadius="6" Background="{TemplateBinding Background}"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+<Grid><Image Name="PhotoLeft"/><Border Background="#CA101821" CornerRadius="4" Padding="6,2" Margin="4" HorizontalAlignment="Left" VerticalAlignment="Bottom"><TextBlock Name="LabelLeft" FontSize="12" Foreground="White"/></Border></Grid>
+</Button>
+<Button Name="ViewRight" Grid.Row="2" Grid.Column="2" Padding="0" Background="#12161F" ToolTip="クリックで上の画像と入れ替え">
+<Button.Template><ControlTemplate TargetType="Button"><Border CornerRadius="6" Background="{TemplateBinding Background}"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+<Grid><Image Name="PhotoRight"/><Border Background="#CA101821" CornerRadius="4" Padding="6,2" Margin="4" HorizontalAlignment="Left" VerticalAlignment="Bottom"><TextBlock Name="LabelRight" FontSize="12" Foreground="White"/></Border></Grid>
+</Button>
+</Grid></Grid></DockPanel></Border>
 <Border Grid.Column="2" Background="#1A1E28" CornerRadius="12" Padding="16"><DockPanel>
-<DockPanel DockPanel.Dock="Top" Height="30"><CheckBox Foreground="White" Name="Crop" DockPanel.Dock="Right" VerticalAlignment="Center">比率に切り抜く</CheckBox><TextBlock FontWeight="SemiBold">02　生成結果</TextBlock><TextBlock Name="Alpha" FontSize="12" Margin="10,0" Foreground="#84E3CC"/></DockPanel>
+<DockPanel DockPanel.Dock="Top" Height="30"><CheckBox Foreground="White" Name="Crop" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center">比率に切り抜く</CheckBox><TextBlock Style="{StaticResource Title}">生成結果</TextBlock><TextBlock Name="Alpha" FontSize="12" Margin="10,0" Foreground="#84E3CC"/></DockPanel>
+<Border DockPanel.Dock="Bottom" Background="#232A37" Padding="10" CornerRadius="8" Margin="0,12,0,0"><StackPanel>
+<DockPanel>
+<Button Name="TagActions" DockPanel.Dock="Right" Padding="10,4" Margin="6,0,0,0" FontSize="18" ToolTip="タグをコピー・辞書を編集" AutomationProperties.Name="衣装タグの操作">⋯</Button>
+<Button Name="AnalyzeTags" DockPanel.Dock="Right" Padding="6,4" FontSize="12" VerticalAlignment="Bottom" Background="Transparent" Foreground="#B6C9DB" ToolTip="規約確認後に元の参照画像から衣装タグだけを判定します">タグ再判定</Button>
+<TextBlock VerticalAlignment="Center" Margin="0,0,8,0">衣装タグ</TextBlock></DockPanel>
+<Grid Margin="0,6,0,0">
+<ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" Focusable="False"><Button Name="EditTags" Background="#181D27" Padding="0" ToolTip="クリックしてタグを編集" HorizontalContentAlignment="Stretch"><Button.Template><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="4"><ContentPresenter/></Border></ControlTemplate></Button.Template><WrapPanel Name="TagChips"/></Button></ScrollViewer>
+<TextBox Name="OutfitTags" Visibility="Collapsed" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="84" VerticalContentAlignment="Center" ToolTip="AI判定は原則5件、最大6件。手入力は最大8件、カンマ区切り。手動生成では ChatGPT の TAGS 行を貼り付けてください。"/>
+</Grid>
+<WrapPanel DockPanel.Dock="Bottom">
+<Button Name="SaveTags" Padding="8,6" Margin="0,4,5,0" ToolTip="開いている生成履歴のタグだけを更新します">履歴に保存</Button>
+<Button Name="SendTags" Padding="8,6" Margin="0,4,0,0" Visibility="Collapsed">タグだけ送る</Button>
+</WrapPanel></StackPanel></Border>
+<UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="0,12,0,0">
+<Button Name="Accept" Padding="3,10">☆ 採用</Button>
+<Button Name="Save" Margin="6,0,0,0" Padding="3,10" Style="{StaticResource Accent}">PNG 保存</Button>
+<Button Name="UnityReturn" Margin="6,0,0,0" Padding="3,10" Style="{StaticResource Accent}" Visibility="Collapsed">Unity に送る</Button>
+</UniformGrid>
 <Slider Name="Position" DockPanel.Dock="Bottom" Minimum="0" Maximum="1" Value=".5" Visibility="Collapsed"/>
 <Grid Name="ResultArea" Background="Transparent" Margin="0,12,0,0"><Border Name="Checker" Visibility="Collapsed"><Border.Background>
 <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute"><DrawingBrush.Drawing><DrawingGroup>
 <GeometryDrawing Brush="#303846" Geometry="M0,0 H20 V20 H0 Z"/>
 <GeometryDrawing Brush="#434E60" Geometry="M0,0 H10 V10 H0 Z M10,10 H20 V20 H10 Z"/>
 </DrawingGroup></DrawingBrush.Drawing></DrawingBrush></Border.Background></Border><TextBlock Name="Empty" HorizontalAlignment="Center" Foreground="#99A5BD">生成後にここで比較できます</TextBlock><Image Name="Result"/></Grid></DockPanel></Border>
-</Grid>
-<StackPanel Grid.Row="1">
-<Grid Margin="0,14,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="118"/></Grid.ColumnDefinitions>
-<StackPanel><TextBlock Margin="0,0,0,5">生成用途</TextBlock><ComboBox Name="Purpose"/></StackPanel>
-<StackPanel Grid.Column="1" Margin="14,0"><TextBlock Margin="0,0,0,5">生成スタイル</TextBlock><ComboBox Name="StyleList"/></StackPanel>
-<StackPanel Grid.Column="2" Margin="0,0,14,0"><TextBlock Margin="0,0,0,5">ポーズ</TextBlock><ComboBox Name="Pose"/></StackPanel>
-<StackPanel Grid.Column="3"><TextBlock Margin="0,0,0,5">アスペクト比</TextBlock><ComboBox Name="Ratio"/></StackPanel></Grid>
-<Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-<StackPanel Margin="0,0,10,0"><TextBlock Margin="0,0,0,4">表情</TextBlock><ComboBox Name="Expression"/></StackPanel>
-<StackPanel Grid.Column="1" Margin="4,0,7,0"><TextBlock Margin="0,0,0,4">撮影範囲</TextBlock><ComboBox Name="Framing"/></StackPanel>
-<StackPanel Grid.Column="2" Margin="7,0,4,0"><TextBlock Margin="0,0,0,4">カメラアングル</TextBlock><ComboBox Name="Angle"/></StackPanel>
-<StackPanel Grid.Column="3" Margin="10,0,0,0"><TextBlock Margin="0,0,0,4">視線</TextBlock><ComboBox Name="Gaze"/></StackPanel>
-<StackPanel Grid.Column="4" Margin="12,0,0,0"><TextBlock Margin="0,0,0,4">頭身・体型バランス</TextBlock><ComboBox Name="Proportion" ToolTip="全身を直立で見たときの目安です。撮影範囲は変わりません。"/></StackPanel>
-</Grid>
-<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<StackPanel Width="200" Margin="0,0,14,0"><TextBlock Margin="0,0,0,5">アバター名（ローカルのみ）</TextBlock><TextBox Name="Avatar" Height="52"/></StackPanel>
+<Border Grid.Column="4" Background="#1A1E28" CornerRadius="12" Padding="14"><DockPanel>
+<TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Margin="0,0,0,12">生成設定</TextBlock>
+<StackPanel DockPanel.Dock="Bottom">
+<CheckBox Name="Consent" Margin="0,10" FontSize="13" Foreground="White" VerticalAlignment="Center"><TextBlock TextWrapping="Wrap">構図画像を含む全参照画像・衣装等の利用規約を確認し、外部AIへの画像送信および画像生成が許可されていることを確認しました。</TextBlock></CheckBox>
+<Button Name="Go" FontSize="18" DockPanel.Dock="Right" Background="#84E3CC" Foreground="#102822" FontWeight="Bold" Padding="25,13" Margin="0">生成する</Button>
+</StackPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">生成用途</TextBlock><ComboBox Name="Purpose"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">生成スタイル</TextBlock><ComboBox Name="StyleList"/></DockPanel>
+<Border Name="LayoutArea" Background="#232A37" CornerRadius="7" Margin="0,0,0,7" Padding="7" AllowDrop="True">
+<DockPanel>
+
+<Button Name="PickLayout" DockPanel.Dock="Left" Padding="7,4" ToolTip="構図を参照する PNG / JPEG を選択、またはここへドロップ">
+<Grid><Image Name="LayoutThumb" Height="66" Width="82" Visibility="Collapsed"/><TextBlock Name="LayoutAdd">＋ 構図画像</TextBlock></Grid>
+</Button>
+<StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+<DockPanel><Button Name="ClearLayout" DockPanel.Dock="Right" Background="Transparent" FontSize="12" Padding="4,4">解除</Button>
+<Button Name="OpenLayouts" FontSize="13" Padding="3,5">構図ライブラリ</Button></DockPanel>
+<TextBlock Name="LayoutNote" FontSize="12" Margin="3,4,0,0" TextWrapping="Wrap" Foreground="#AFC6D8"/>
+</StackPanel>
+</DockPanel></Border>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">ポーズ</TextBlock><ComboBox Name="Pose"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">アスペクト比</TextBlock><ComboBox Name="Ratio"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">表情</TextBlock><ComboBox Name="Expression"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">撮影範囲</TextBlock><ComboBox Name="Framing"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">画面占有率</TextBlock><ComboBox Name="Coverage" ToolTip="指定範囲の人物が画面の高さに占める割合の目安です。"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">カメラアングル</TextBlock><ComboBox Name="Angle"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">視線</TextBlock><ComboBox Name="Gaze"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">頭身・体型</TextBlock><ComboBox Name="Proportion" ToolTip="全身を直立で見たときの目安です。撮影範囲は変わりません。"/></DockPanel>
+<Expander Header="詳細設定" Foreground="#EFF1F8" Background="#232A37" Padding="6"><StackPanel Margin="4,8">
 <StackPanel Grid.Column="1"><TextBlock Margin="0,0,0,5">追加プロンプト（任意）</TextBlock>
 <TextBox Name="Extra" Height="52" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/></StackPanel>
-<CheckBox Grid.Column="2" Name="Transparent" Foreground="#84E3CC" Margin="16,22,0,0" VerticalAlignment="Center" ToolTip="次の生成で背景透過を指定します。結果の透明部分は市松模様で確認できます。">背景透過</CheckBox></Grid>
-<TextBlock Name="Notice" Margin="0,12,0,6" Foreground="#AAB7CD" TextWrapping="Wrap">生成時に画像（長辺上限：メイン3072px・顔2048px）と指示を OpenAI のクラウドに送信します。規約が不明な場合は送信を控えてください。本アプリは規約への適合を保証しません。</TextBlock>
-<DockPanel><Button Name="Go" DockPanel.Dock="Right" Background="#84E3CC" Foreground="#102822" FontWeight="Bold" Padding="25,13" Margin="12,0,0,0">生成する</Button>
-<CheckBox Name="Consent" Foreground="White" VerticalAlignment="Center"><TextBlock TextWrapping="Wrap">アバター・衣装・髪型・アクセサリー等の利用規約を確認し、外部AIへの画像送信および画像生成が許可されていることを確認しました。</TextBlock></CheckBox></DockPanel>
-</StackPanel></Grid>
+<CheckBox Grid.Column="2" Name="Transparent" Foreground="#84E3CC" Margin="0,10" VerticalAlignment="Center" ToolTip="次の生成で背景透過を指定します。結果の透明部分は市松模様で確認できます。">背景透過</CheckBox>
+<Expander Name="AvatarPanel" Header="アバター名" IsExpanded="False" VerticalAlignment="Center" Foreground="#ACBDD6" Margin="0,0,12,0" ToolTip="履歴用の名前です。PC内だけに保存されます。"><TextBox Name="Avatar" Width="180" Margin="0,4,0,0"/></Expander>
+</StackPanel></Expander>
+</StackPanel></ScrollViewer></DockPanel></Border>
+</Grid>
+<DockPanel Name="ReferenceLibrary" Visibility="Collapsed" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=DockPanel}}">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,16"><Button Name="CloseLibrary" Margin="0,0,18,0">← 戻る</Button>
+<Button Name="SaveReference" DockPanel.Dock="Right" Padding="8,5" Margin="5,0,0,0" ToolTip="現在の顔画像と差し替え範囲を名前付きで保存">現在の顔を保存</Button>
+<TextBlock Name="LibraryTitle" Style="{StaticResource Title}">顔ライブラリ</TextBlock></DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+<Button Name="UseReference" DockPanel.Dock="Right" Padding="24,10" Margin="5,0,0,0" Background="#386D65">選択した顔を適用</Button>
+<Button Name="DeleteReference" DockPanel.Dock="Right" Padding="7,5" Margin="5,0,0,0" ToolTip="一覧で選んだ保存画像を削除">削除</Button>
+<TextBlock Name="LibraryHint" Foreground="#ACBDD6"/></DockPanel>
+<ListBox Name="SavedReferences" Background="#1A1E28" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+<ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+<ListBox.ItemTemplate><DataTemplate><StackPanel Width="150" Margin="6" Background="#232A37">
+<Image Height="140" Source="{Binding Thumb}"/>
+<TextBlock Foreground="White" Text="{Binding Label}" Margin="8" TextWrapping="Wrap"/>
+</StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+</DockPanel>
 <StackPanel Name="Prefs" Visibility="Collapsed">
 <TextBlock FontSize="20" Margin="0,0,0,10">設定</TextBlock>
 <StackPanel Name="CliConfig"><TextBlock>公式 Codex CLI（信頼できる codex.exe の絶対パス）</TextBlock><DockPanel Margin="0,5,0,10"><Button Name="BrowseCli" DockPanel.Dock="Right" Margin="8,0,0,0">参照</Button><TextBox Name="Exe"/></DockPanel></StackPanel>
@@ -94,20 +174,38 @@
 <StackPanel Orientation="Horizontal"><TextBlock>既定の比率　</TextBlock><ComboBox Name="DefaultRatio" Width="120"/><StackPanel Name="CliCheck" Orientation="Horizontal"><TextBlock>　　タイムアウト（1〜60 分）　</TextBlock><TextBox Name="Minutes" Width="80"/><Button Name="Check" Margin="20,0,0,0">動作確認（送信なし）</Button></StackPanel></StackPanel>
 <TextBlock Margin="0,10,0,5">基本プロンプト</TextBlock><TextBox Name="Prompt" Height="110" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
 <TextBlock Margin="0,10,0,5">ログ（今回の起動中）</TextBlock><TextBox Name="Log" TextWrapping="Wrap" Height="75" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
-<StackPanel Orientation="Horizontal" Margin="0,10"><Button Name="Apply" Background="#386D65">保存して戻る</Button><Button Name="Back" Margin="10,0">戻る</Button></StackPanel>
+<StackPanel Orientation="Horizontal" Margin="0,10"><Button Name="Sessions" Margin="0,0,12,0">撮影データの管理</Button><Button Name="Apply" Background="#386D65">保存して戻る</Button><Button Name="Back" Margin="10,0">戻る</Button></StackPanel>
 </StackPanel>
-<DockPanel Name="Records" Visibility="Collapsed"><Button Name="CloseList" DockPanel.Dock="Bottom" Margin="0,10">戻る</Button><DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><Button Name="DeleteRecord" DockPanel.Dock="Right" Background="#793948" Margin="10,0,0,0" IsEnabled="False">選択した履歴を削除</Button><Button Name="Restore" IsEnabled="False">選択した履歴を開く</Button></DockPanel><ListBox Name="List" Background="#1A1E28" Foreground="White" Padding="12" FontSize="16"/></DockPanel>
+<DockPanel Name="Records" Visibility="Collapsed">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+<TextBlock FontSize="19" FontWeight="SemiBold" Margin="0,0,20,0">生成履歴</TextBlock>
+<Button Name="ClearSearch" DockPanel.Dock="Right" Padding="10,6">クリア</Button>
+<CheckBox Name="Stars" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#FFCF76" Margin="14,0">★ 採用のみ</CheckBox>
+<TextBlock Name="Count" DockPanel.Dock="Right" Margin="12,0,0,0" Foreground="#84E3CC"/>
+<TextBlock Margin="0,0,8,0" Foreground="#ACBDD6">検索</TextBlock>
+<TextBox Name="Search" ToolTip="アバター名、タグ、スタイル、追加指示などをスペースで絞り込み"/>
+</DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+<Button Name="CloseList" DockPanel.Dock="Right">戻る</Button>
+<Button Name="DeleteRecord" DockPanel.Dock="Right" Background="#793948" Margin="10,0" IsEnabled="False">履歴を削除</Button>
+<Button Name="StarRecord" DockPanel.Dock="Right" IsEnabled="False">★ 採用を切り替え</Button>
+<Button Name="Restore" IsEnabled="False" Background="#386D65" Margin="0,0,12,0">選択した履歴を開く</Button>
+</DockPanel>
+<ListBox Name="List" Background="#101218" BorderThickness="0" Foreground="White" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True">
+<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Template"><Setter.Value>
+<ControlTemplate TargetType="ListBoxItem">
+<Border Name="Tile" Margin="0,0,6,7" Padding="9" CornerRadius="8" Background="#1A1E28" BorderBrush="#2A3140" BorderThickness="1">
+<DockPanel DataContext="{TemplateBinding Content}">
+<Border Width="126" Height="94" Background="#101218" CornerRadius="4" Margin="0,0,16,0"><Image Name="PreviewImage" Stretch="Uniform"/></Border>
+<StackPanel VerticalAlignment="Center">
+<TextBlock Text="{Binding Heading}" Foreground="#F4F6FA" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+<TextBlock Text="{Binding Summary}" Foreground="#CCD6E8" Margin="0,5" TextTrimming="CharacterEllipsis"/>
+<TextBlock Text="{Binding Keywords}" Foreground="#84E3CC" TextTrimming="CharacterEllipsis"/>
+<TextBlock Text="{Binding Consumption}" Foreground="#9DAFC5" FontSize="12" Margin="0,4,0,0"/>
+</StackPanel></DockPanel></Border>
+<ControlTemplate.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#242C3C"/></Trigger>
+<Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#20383C"/><Setter TargetName="Tile" Property="BorderBrush" Value="#84E3CC"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+</ListBox></DockPanel>
 </DockPanel></Window>
-
-
-
-
-
-
-
-
-
-
-
-
-

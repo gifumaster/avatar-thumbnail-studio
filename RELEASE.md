@@ -1,7 +1,17 @@
-﻿Windows x64 版です。Assets の **AvatarThumbnailStudio-v1.9.0-win-x64.zip** を展開し、AvatarThumbnailStudio.exe を起動してください。コード署名はありません。
+## Windows 版を使う
 
-- 顔のみ、顔＋髪型、頭部全体の3段階で参照範囲を選択できます。
-- 手動生成と Codex CLI による自動生成を切り替えられます。初回は手動生成です。
-- 用途やポーズ、表情、撮影範囲を指定し、履歴から PNG を保存できます。
+下の **Assets** で **AvatarThumbnailStudio-v3.4.0-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
 
-画像は利用規約と外部送信の許可を確認してからお使いください。使い方は同梱の README.md をご覧ください。
+- 顔と構図をそれぞれ名前付きで保存し、別の衣装でも再利用できます。
+- 画像の貼り付け、生成履歴からの再生成、衣装タグの判定に対応しました。
+- 手動生成は ChatGPT に画像と指示を貼り付けます。自動生成は別途公式 Codex CLI とログインが必要です。参照画像を外部 AI に送信できるか、事前に各素材の利用条件をご確認ください。
+
+## Unity から使う場合
+
+VCC または ALCOM に次のリポジトリ URL を登録し、**Avatar Thumbnail Studio Bridge** を追加してください。
+
+`https://github.com/gifumaster/avatar-thumbnail-maker/releases/latest/download/index.json`
+
+Unity で三面図を撮影して Studio に送り、生成結果を VRChat SDK に反映できます。アップロードは SDK で内容を確認してから行ってください。旧版を Assets に導入済みの場合は、二重導入を避けてください。
+
+[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-maker/blob/v3.4.0/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-maker/issues)

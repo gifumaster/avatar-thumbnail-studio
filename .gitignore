@@ -8,3 +8,4 @@ mode.txt
 projects/
 exports/
 *.log
+dist/
