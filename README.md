@@ -76,7 +76,7 @@ Unity 2022.3.22f1、VRChat SDK Avatars 3.10.6 で検証。NDMF は任意です�
 
 1. VCC または ALCOM のリポジトリ追加画面に `https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest/download/index.json` を登録し、プロジェクトに **Avatar Thumbnail Studio Bridge** を追加します。手元の .unitypackage をインポートする方法もあります。ソースから導入する場合は Bridge フォルダーをプロジェクトの Packages 内へ `io.github.gifumaster.avatar-thumbnail-studio` という名前でコピーしてください。複数の方法を併用しないでください。
 2. Hierarchy の展開矢印の左にあるカメラをクリックすると、そのアバターを選択した状態で Bridge が開きます。アイコンが表示されない場合はアバターのルートを選択し、**Tools → Avatar Thumbnail Studio** を開きます。顔アップと背景色を指定します。Modular Avatar などの処理が必要なら「NDMF を適用」をオンにします。複製を処理しますが、プラグインによってはアセットを生成します。
-3. **撮影して Studio を開く** を押します。初回は AvatarThumbnailStudio.exe を指定します。変更する場合は画面下部の「設定」を開きます。同じ場所の v3.8.1 が起動中なら、再撮影時にそのウィンドウを使います。生成中は完了まで待機し、未送信の作業がある場合は切り替え前に確認します。撮影だけならフォルダーから source.png と face.png を利用できます。モデルはローカル +Z 正面を想定し、Humanoid 以外の顔位置は概算です。
+3. **撮影して Studio を開く** を押します。初回は AvatarThumbnailStudio.exe を指定します。変更する場合は画面下部の「設定」を開きます。同じ場所の v3.8.2 が起動中なら、再撮影時にそのウィンドウを使います。生成中は完了まで待機し、未送信の作業がある場合は切り替え前に確認します。撮影だけならフォルダーから source.png と face.png を利用できます。モデルはローカル +Z 正面を想定し、Humanoid 以外の顔位置は概算です。
 4. Studio で参照画像と利用条件を確認し、手動または自動で生成します。4:3 の切り抜きを確認し、**Unity に送る** を押します。同じ撮影に何度でも再送できます。Bridge が画像とタグを読み込むと Studio のボタンが「受信済み・再送」に変わります。届かない場合は Bridge 下部の「その他の操作」→「送信済みの画像とタグを再読み込み」を使ってください。「この撮影を Studio で開き直す」から再接続し、生成履歴の結果を選んで送ることもできます。再送すると Bridge のタグ編集は置き換わり、タグの登録方法は「追加」に戻ります。SDK に反映するには再度セットしてください。撮影時には外部送信しません。
 5. VRChat SDK の Builder で同じアバターを選択し、読み込み後に Bridge の **VRCSDK に反映** でサムネイルのみ、**タグも反映** でサムネイルとタグを一緒に設定します。選択済みの画像を置き換えます。保存やアップロードは SDK で内容を確認して行ってください。
 
@@ -164,6 +164,6 @@ icon.ps1 はアイコンの再作成用です。通常のビルドにネット�
 
 ## 配布とテスト
 
-`package-vpm.ps1` は dist に Bridge の ZIP と SHA-256 付き index.json を生成します。GitHub Actions は v3.8.1 形式のタグで Windows 版とこれらを同じリリースに添付します。一覧は最新版のみです。VPM に移行する際は Assets/AvatarThumbnailStudio の旧インポート分を先に取り外してください。
+`package-vpm.ps1` は dist に Bridge の ZIP と SHA-256 付き index.json を生成します。GitHub Actions は v3.8.2 形式のタグで Windows 版とこれらを同じリリースに添付します。一覧は最新版のみです。VPM に移行する際は Assets/AvatarThumbnailStudio の旧インポート分を先に取り外してください。
 
 `test.ps1` は Studio の入出力を確認します。Unity 側は空の検証専用プロジェクトに SDK 3.10.6、NDMF 1.15.4 と Bridge を導入し、tests/BridgeProbe.cs を Assets/Editor にコピーして Unity の `-batchmode -quit -executeMethod BridgeProbe.Run` で確認できます。プロジェクト直下に source.png と face.png を書き出します。SDK のテストは実際の Builder クラスと画像 UI にテストデータを設定して行い、ログイン・アップロードは行いません。
