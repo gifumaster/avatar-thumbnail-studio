@@ -14,7 +14,7 @@
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
 <Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="Presets" DockPanel.Dock="Right" Padding="12,9" Margin="0,0,8,0">プリセット ▾</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
 <ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
-<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.4.0</Run></TextBlock></DockPanel>
+<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.5.0</Run></TextBlock></DockPanel>
 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <DockPanel>
@@ -158,10 +158,16 @@
 <Button Name="UseReference" DockPanel.Dock="Right" Padding="24,10" Margin="5,0,0,0" Background="#386D65">選択した顔を適用</Button>
 <Button Name="DeleteReference" DockPanel.Dock="Right" Padding="7,5" Margin="5,0,0,0" ToolTip="一覧で選んだ保存画像を削除">削除</Button>
 <TextBlock Name="LibraryHint" Foreground="#ACBDD6"/></DockPanel>
+<DockPanel Name="LayoutTabs" DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="Collapsed">
+<Button Name="StandardLayouts" Margin="0,0,6,0">標準プリセット</Button>
+<Button Name="PersonalLayouts">自分の構図</Button>
+<Button Name="ReloadLayouts" DockPanel.Dock="Right" Padding="12,5">再読み込み</Button>
+<TextBlock Name="LayoutCount" Foreground="#ACBDD6" Margin="12,0"/>
+</DockPanel>
 <ListBox Name="SavedReferences" Background="#1A1E28" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
-<ListBox.ItemTemplate><DataTemplate><StackPanel Width="150" Margin="6" Background="#232A37">
-<Image Height="140" Source="{Binding Thumb}"/>
+<ListBox.ItemTemplate><DataTemplate><StackPanel Width="{Binding CardWidth}" Margin="6" Background="#232A37">
+<Image Height="{Binding CardHeight}" Source="{Binding Thumb}"/>
 <TextBlock Foreground="White" Text="{Binding Label}" Margin="8" TextWrapping="Wrap"/>
 </StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
 </DockPanel>

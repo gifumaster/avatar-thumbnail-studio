@@ -17,15 +17,25 @@ partial class Studio {
         public string Name {get;set;}
         public string Label {get;set;}
         public BitmapImage Thumb {get;set;}
+        public bool Wide {get;set;}
+        public int CardWidth {get{return Wide?244:150;}}
+        public int CardHeight {get{return Wide?183:140;}}
         public int Range;
         public string FilePath;
     }
-    bool layoutLibrary;
+    bool layoutLibrary,standardLayouts;
+    string PresetImages {get{return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LayoutPresets");}}
+    void SwitchLayouts(bool standard){
+        standardLayouts=standard;
+        ReloadLibrary();
+    }
     string LibraryKind {get{return layoutLibrary?"構図":"顔";}}
     string LibraryFolder {get{return Path.Combine(Root,layoutLibrary?"layouts":"faces");}}
     SavedReference SelectedReference {get{return C<ListBox>("SavedReferences").SelectedItem as SavedReference;}}
     void OpenLibrary(bool layouts){
         layoutLibrary=layouts;
+        standardLayouts=layouts;
+        C<DockPanel>("LayoutTabs").Visibility=layouts?Visibility.Visible:Visibility.Collapsed;
         C<TextBlock>("LibraryTitle").Text=LibraryKind+"ライブラリ";
         Btn("SaveReference").Content="現在の"+LibraryKind+"を保存";
         Btn("SaveReference").ToolTip=layouts?"構図画像だけを名前付きで保存":"現在の顔画像と差し替え範囲を名前付きで保存";
@@ -41,24 +51,34 @@ partial class Studio {
             !selected?"保存した"+LibraryKind+"はありません。画像を追加して「現在の"+LibraryKind+"を保存」を選んでください。":
             layoutLibrary?"構図画像だけを適用します。メイン画像と顔は変わりません。":"顔画像と差し替え範囲を一緒に適用します。";
         Btn("SaveReference").IsEnabled=job==null&&(layoutLibrary?layoutImage:face)!=null;
-        Btn("DeleteReference").IsEnabled=job==null&&selected;
+        if(standardLayouts)C<TextBlock>("LibraryHint").Text=source==null?"先にメイン画像を選択してください。":
+            selected?"選択したポーズと画角を構図画像として使います。":"LayoutPresets に画像を追加して再読み込みしてください。";
+        Btn("DeleteReference").Visibility=standardLayouts?Visibility.Collapsed:Visibility.Visible;
+        Btn("DeleteReference").IsEnabled=!standardLayouts&&job==null&&selected;
         Btn("UseReference").IsEnabled=job==null&&selected&&SelectedReference.Thumb!=null&&source!=null&&!locked;
     }
     void ReloadLibrary(string selection=null){
         var list=C<ListBox>("SavedReferences");
         list.Items.Clear();
-        if(Directory.Exists(LibraryFolder)){
-            foreach(var path in Directory.GetFiles(LibraryFolder,"?_*.png").OrderBy(p=>Path.GetFileName(p).Substring(2))){
-                string key=Path.GetFileNameWithoutExtension(path);
-                if(key.Length<3||key[1]!='_')continue;
-                int range=key[0]-'0';
-                if(layoutLibrary?key[0]!='L':range<0||range>=scopes.Length)continue;
-                string name=key.Substring(2);
-                var item=new SavedReference{Name=name,Range=range,FilePath=path,Label=layoutLibrary?name:name+" ・ "+scopes[range]};
+        string folder=standardLayouts?PresetImages:LibraryFolder;
+        if(Directory.Exists(folder)){
+            var files=Directory.GetFiles(folder,standardLayouts?"*":"?_*.png")
+                .Where(p=>!standardLayouts||new[]{".png",".jpg",".jpeg"}.Contains(Path.GetExtension(p),StringComparer.OrdinalIgnoreCase))
+                .OrderBy(p=>standardLayouts?Path.GetFileName(p):Path.GetFileName(p).Substring(2));
+            foreach(var path in files){
+                string name=Path.GetFileNameWithoutExtension(path);
+                int range=0;
+                if(!standardLayouts){
+                    if(name.Length<3||name[1]!='_')continue;
+                    range=name[0]-'0';
+                    if(layoutLibrary?name[0]!='L':range<0||range>=scopes.Length)continue;
+                    name=name.Substring(2);
+                }
+                var item=new SavedReference{Name=name,Wide=layoutLibrary,Range=range,FilePath=path,Label=layoutLibrary?name:name+" ・ "+scopes[range]};
                 try{
                     using(var stream=File.OpenRead(path)){
                         var thumb=new BitmapImage();
-                        thumb.BeginInit();thumb.DecodePixelWidth=150;thumb.CacheOption=BitmapCacheOption.OnLoad;
+                        thumb.BeginInit();thumb.DecodePixelWidth=item.CardWidth;thumb.CacheOption=BitmapCacheOption.OnLoad;
                         thumb.StreamSource=stream;thumb.EndInit();thumb.Freeze();
                         item.Thumb=thumb;
                     }
@@ -66,6 +86,13 @@ partial class Studio {
                 list.Items.Add(item);
                 if(path==selection)list.SelectedItem=item;
             }
+        }
+        if(layoutLibrary){
+            var active=Btn("UseReference").Background;
+            var normal=Btn("CloseLibrary").Background;
+            Btn("StandardLayouts").Background=standardLayouts?active:normal;
+            Btn("PersonalLayouts").Background=standardLayouts?normal:active;
+            C<TextBlock>("LayoutCount").Text=list.Items.Count+" 件";
         }
         if(list.SelectedIndex<0&&list.Items.Count>0)list.SelectedIndex=0;
         UpdateLibraryButtons();
@@ -82,7 +109,7 @@ partial class Studio {
         string temp=path+"."+Guid.NewGuid().ToString("N");
         try{Save(layoutLibrary?layoutImage:face,temp);File.Move(temp,path);}
         finally{if(File.Exists(temp))File.Delete(temp);}
-        ReloadLibrary(path);
+        standardLayouts=false;ReloadLibrary(path);
         Report(LibraryKind+"を保存しました　"+name+(layoutLibrary?"":" ・ "+scopes[Scope]));
     }
     void UseSavedReference(){
@@ -100,6 +127,9 @@ partial class Studio {
         Report("保存した顔を適用しました　"+item.Name+" ・ "+scopes[item.Range]);
     }
     void SetupLibraries(){
+        Click("StandardLayouts",()=>SwitchLayouts(true));
+        Click("PersonalLayouts",()=>SwitchLayouts(false));
+        Click("ReloadLayouts",()=>ReloadLibrary());
         Click("OpenFaces",()=>OpenLibrary(false));
         Click("OpenLayouts",()=>OpenLibrary(true));
         Click("CloseLibrary",()=>Show("Editor"));
@@ -108,7 +138,7 @@ partial class Studio {
         Click("UseReference",UseSavedReference);
         Click("DeleteReference",()=>{
             var item=SelectedReference;
-            if(item==null||MessageBox.Show(window,"「"+item.Name+"」を保存一覧から削除しますか？現在の画像と生成履歴は残ります。","保存した"+LibraryKind,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+            if(standardLayouts||item==null||MessageBox.Show(window,"「"+item.Name+"」を保存一覧から削除しますか？現在の画像と生成履歴は残ります。","保存した"+LibraryKind,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(item.FilePath,Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin,Microsoft.VisualBasic.FileIO.UICancelOption.ThrowException);
             ReloadLibrary();Report("保存一覧から削除しました。");
         });

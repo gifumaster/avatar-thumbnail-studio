@@ -3,6 +3,7 @@ Push-Location $PSScriptRoot
 try {
     $dir=Join-Path $env:TEMP ("Studio "+[Guid]::NewGuid())
     New-Item -ItemType Directory -Path $dir | Out-Null
+    Copy-Item LayoutPresets $dir -Recurse
     & .\build.ps1 -Output "$dir\StudioTest.exe" -TestBuild
     Add-Type -AssemblyName System.Drawing
     foreach($name in '自作 test','result'){

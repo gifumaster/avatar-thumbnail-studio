@@ -15,7 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and package
-        shell: powershell
+        shell: pwsh
         run: |
           .\build.ps1
           .\package-vpm.ps1
@@ -23,7 +23,15 @@ jobs:
           $version = $exe.VersionInfo.FileVersion
           if ("$env:GITHUB_REF_NAME.0" -ne "v$version") { throw 'Version mismatch' }
           $zip = "AvatarThumbnailStudio-$env:GITHUB_REF_NAME-win-x64.zip"
-          Compress-Archive -LiteralPath $exe.FullName,README.md,preview.png -DestinationPath $zip
+          Compress-Archive -LiteralPath $exe.FullName,README.md,preview.png,LayoutPresets -DestinationPath $zip
+          $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip).Path)
+          try {
+            $presets = @(Get-ChildItem LayoutPresets/*.png)
+            if ($presets.Count -lt 12) { throw 'Missing layout presets' }
+            foreach ($image in $presets) {
+              if (!$archive.GetEntry("LayoutPresets/$($image.Name)")) { throw "Missing preset $($image.Name)" }
+            }
+          } finally { $archive.Dispose() }
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
           "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ASCII
       - name: Publish

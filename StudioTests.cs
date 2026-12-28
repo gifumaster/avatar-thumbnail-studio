@@ -335,6 +335,19 @@ partial class Studio {
         var keptFace=face;
         SetLayoutReference(args[2]);
         Btn("OpenLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.UpdateLayout();
+        var samples=C<ListBox>("SavedReferences");
+        if(!standardLayouts||samples.Items.Count<2||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
+        var presetShot=new RenderTargetBitmap(744,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
+        presetShot.Render(window);Save(presetShot,Path.Combine(Root,"presets.png"));
+        var countBefore=samples.Items.Count;
+        File.Copy(args[2],Path.Combine(PresetImages,"sample.png"));
+        Btn("ReloadLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(samples.Items.Count!=countBefore+1)throw new Exception("reload layout");
+        Btn("UseReference").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(layoutImage==null||layoutImage.PixelWidth<1000||face!=keptFace)throw new Exception("preset apply");
+        OpenLibrary(true);
+        Btn("PersonalLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if(!layoutLibrary||SelectedReference!=null||!Btn("SaveReference").IsEnabled)throw new Exception("layout library isolation");
         StoreReference("試験A");
         StoreReference("試験B");
@@ -343,7 +356,7 @@ partial class Studio {
         SetLayoutReference(null);
         Check("LockFace").IsChecked=true;
         Check("Consent").IsChecked=true;
-        OpenLibrary(true);window.UpdateLayout();
+        OpenLibrary(true);SwitchLayouts(false);window.UpdateLayout();
         if(!Btn("UseReference").IsEnabled||Btn("SaveReference").IsEnabled||SelectedReference.Thumb==null)throw new Exception("layout selection");
         Btn("UseReference").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if(layoutImage==null||face!=keptFace||Check("Consent").IsChecked==true)throw new Exception("layout apply");
