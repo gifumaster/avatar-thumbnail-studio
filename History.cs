@@ -71,18 +71,28 @@ partial class Studio {
             if(row.IsLoaded)image.Source=thumb;
         }catch(Exception){image.ToolTip="プレビューを読み込めませんでした。";}
     }
-    Action<string> openHistoryFolder=dir=>{
-        if(!Directory.Exists(dir))throw new IOException("この履歴の保存フォルダーが見つかりません。");
-        using(System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir){UseShellExecute=true})){}
+    Action<string> openHistoryPath=path=>{
+        using(System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path){UseShellExecute=true})){}
     };
     void History(){
         var list=C<ListBox>("List");list.Items.Clear();
         if(!Directory.Exists(Projects))throw new Exception("履歴の保存先に接続できません。設定で保存先を確認してください。");
         var menu=new ContextMenu();
+        var imageItem=new MenuItem{Header="生成画像を開く"};
+        imageItem.Click+=(o,e)=>Safe(()=>{
+            var target=menu.PlacementTarget as ListBoxItem;
+            if(target==null)return;
+            string file=Path.Combine((string)target.Tag,"result.png");
+            if(!File.Exists(file))throw new IOException("この履歴の生成画像（result.png）が見つかりません。");
+            openHistoryPath(file);
+        });
+        menu.Items.Add(imageItem);
         var browse=new MenuItem{Header="保存フォルダーを開く"};
         browse.Click+=(o,e)=>Safe(()=>{
             var target=menu.PlacementTarget as ListBoxItem;
-            if(target!=null)openHistoryFolder((string)target.Tag);
+            if(target==null)return;
+            if(!Directory.Exists((string)target.Tag))throw new IOException("この履歴の保存フォルダーが見つかりません。");
+            openHistoryPath((string)target.Tag);
         });
         menu.Items.Add(browse);
         foreach(string d in Directory.GetDirectories(Projects).OrderByDescending(Directory.GetCreationTimeUtc)){
@@ -99,7 +109,7 @@ partial class Studio {
             }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
         }
         FilterHistory();
-        Show("Records");Report("ダブルクリックで履歴を開く ・ 右クリックで保存フォルダーを開く");
+        Show("Records");Report("ダブルクリックで履歴を開く ・ 右クリックで生成画像や保存フォルダーを開く");
     }
     void DeleteSelected(Func<string,bool> confirm,Action<string> recycle){
         var list=C<ListBox>("List");

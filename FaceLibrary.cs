@@ -24,6 +24,12 @@ partial class Studio {
         public string FilePath;
     }
     bool layoutLibrary,standardLayouts;
+    string layoutFilter="AllLayouts";
+    bool MatchesLayout(string path){
+        if(layoutFilter=="AllLayouts")return true;
+        string prefix=layoutFilter=="MaleLayouts"?"[Mm]":"";
+        return System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileNameWithoutExtension(path),"^"+prefix+@"[0-9]+(?:\s|$)");
+    }
     string PresetImages {get{return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LayoutPresets");}}
     void SwitchLayouts(bool standard){
         standardLayouts=standard;
@@ -59,10 +65,14 @@ partial class Studio {
     }
     void ReloadLibrary(string selection=null){
         var list=C<ListBox>("SavedReferences");
+        C<StackPanel>("LayoutFilters").Visibility=standardLayouts?Visibility.Visible:Visibility.Collapsed;
+        foreach(string key in new[]{"AllLayouts","FemaleLayouts","MaleLayouts"})
+            Btn(key).Background=Btn(key==layoutFilter?"UseReference":"CloseLibrary").Background;
         list.Items.Clear();
         string folder=standardLayouts?PresetImages:LibraryFolder;
         if(Directory.Exists(folder)){
             var files=Directory.GetFiles(folder,standardLayouts?"*":"?_*.png")
+                .Where(p=>!standardLayouts||MatchesLayout(p))
                 .Where(p=>!standardLayouts||new[]{".png",".jpg",".jpeg"}.Contains(Path.GetExtension(p),StringComparer.OrdinalIgnoreCase))
                 .OrderBy(p=>standardLayouts && Path.GetFileNameWithoutExtension(p).Contains("二面"))
                 .ThenBy(p=>standardLayouts?Path.GetFileName(p):Path.GetFileName(p).Substring(2));
@@ -129,6 +139,10 @@ partial class Studio {
     }
     void SetupLibraries(){
         Click("StandardLayouts",()=>SwitchLayouts(true));
+        foreach(string key in new[]{"AllLayouts","FemaleLayouts","MaleLayouts"}){
+            string filter=key;
+            Click(filter,()=>{layoutFilter=filter;ReloadLibrary();});
+        }
         Click("PersonalLayouts",()=>SwitchLayouts(false));
         Click("ReloadLayouts",()=>ReloadLibrary());
         Click("OpenFaces",()=>OpenLibrary(false));
