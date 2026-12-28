@@ -57,3 +57,6 @@ h1{font-size:clamp(24px,8.6vw,46px)}
 #features{border-top:1px solid #dbe4ef}
 .hero b{color:#102644}
 @media(max-width:520px){.requirements-link{display:table}}
+#ai-usage p{margin-bottom:14px;max-width:65em}
+#ai-usage h3{margin-top:28px}
+#ai-usage b{color:#102644}

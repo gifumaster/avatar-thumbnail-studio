@@ -6,7 +6,7 @@
 <title>Avatar Thumbnail Studio | VRChat アバターのサムネイル作成</title>
 <meta name="description" content="Unity 連携で三面図の準備は不要。アバターの正面・側面・背面と顔アップを自動撮影し、ChatGPT や Codex CLI で VRChat 用のサムネイルを生成できます。">
 <link rel="icon" href="Studio.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header><a class="brand" href="./"><img src="Studio.png" width="38" height="38" alt="">Avatar Thumbnail Studio</a>
@@ -39,7 +39,7 @@
 <div class="tint"><section id="requirements">
 <strong>REQUIREMENTS</strong>
 <h2>ChatGPT・Codex の利用条件</h2>
-<p>Windows 10 / 11 x64、.NET Framework 4.8 が必要です。配布版は未署名です。</p><p>生成前にアバターや衣装、参照画像の利用規約を確認し、外部 AI への送信・生成・加工が許可された素材を使用してください。</p><p>画像生成にはインターネット接続と ChatGPT アカウントが必要です。どちらの方法でも OpenAI API キーは不要です。</p>
+<p>Windows 10 / 11 x64、.NET Framework 4.8 が必要です。配布版は未署名です。</p><p>生成前にアバターや衣装、参照画像の利用規約を確認し、外部 AI への送信・生成・加工が許可された素材を使用してください。<a href="#ai-usage">AI 学習と画像の送信に関する注意事項 ↓</a></p><p>画像生成にはインターネット接続と ChatGPT アカウントが必要です。どちらの方法でも OpenAI API キーは不要です。</p>
 <div class="grid">
 <div><h3>手動生成（ChatGPT）</h3>
 <p>ブラウザで ChatGPT にログインし、画像の添付と画像生成が使える状態で始めます。Codex CLI のインストールは不要です。</p>
@@ -57,6 +57,19 @@
 <p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.7.0">v3.7.0</a>三面図の撮影範囲を自動調整。構図プリセットを 34 種類に増やしました。</p>
 <p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.6.0">v3.6.0</a>構図プリセットと左右反転、新しい背景を追加しました。</p>
 <a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases">すべてのリリース ↗</a></section>
+<div class="tint">
+<section id="ai-usage">
+<strong>DATA &amp; PRIVACY</strong>
+<h2>AI 学習と画像の送信に関する注意事項</h2>
+<h3>送信前に素材の利用規約をご確認ください</h3>
+<p>ChatGPT での手動生成でも、Codex CLI での自動生成でも、生成時に参照画像と指示文を OpenAI に送信します。<b>AI 学習をオフにしても、画像の外部送信は行われます。</b></p>
+<p>アバター本体、衣装、髪型、アクセサリー、顔アップ、構図画像など、使用するすべての素材について、外部 AI への送信・画像生成・加工が許可されているか確認してください。禁止されている場合や判断できない場合は、送信を控えてください。</p>
+<h3>モデルの学習に使われたくない場合</h3>
+<p>個人用アカウントでは、送信した内容がモデルの改善に使われる場合があります。ChatGPT または Codex CLI で使うアカウントで、送信前に Web 版 ChatGPT の<b>「設定」→「データ コントロール」→「すべてのユーザー向けにモデルを改善する」</b>をオフにしてください。Studio はこの設定を自動で変更しません。</p>
+<p>設定をオフにしても、回答に高評価・低評価などのフィードバックを送ると、その会話全体が学習に使われる場合があります。</p>
+<a href="https://help.openai.com/ja-jp/articles/7730893-data-controls-faq">OpenAI 公式ヘルプでデータ設定を確認する ↗</a>
+</section>
+</div>
 </main>
 <footer>Avatar Thumbnail Studio by gifumaster<a href="https://github.com/gifumaster/avatar-thumbnail-studio/issues">不具合を報告 ↗</a></footer>
 </body></html>
