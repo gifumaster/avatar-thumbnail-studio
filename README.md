@@ -4,6 +4,17 @@
 
 **[Windows 版をダウンロード](https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest)** · [不具合を報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)
 
+> [!WARNING]
+> **画像出力のブロックとアカウントに関する注意**
+>
+> 手動・自動のどちらでも、入力画像やプロンプト、生成される画像の内容によっては、OpenAI の安全対策により画像の生成や出力がブロックされることがあります。
+>
+> ブロックされたことだけで、アカウントが制限されたとは限りません。ただし、入力内容や生成画像の利用方法などが OpenAI の規約やポリシーに違反すると判断された場合、アカウントの利用制限・停止・削除などの措置を受ける可能性があります。
+>
+> **入力する内容と生成画像の取り扱いは、利用者ご自身の責任でご判断ください。これらに起因するアカウントの制限・停止などについて、本アプリの開発者は責任を負いません。**
+>
+> [OpenAI 利用規約](https://openai.com/ja-JP/policies/terms-of-use/) · [使用に関するポリシー](https://openai.com/ja-JP/policies/usage-policies/)
+
 ![バトルカットインの設定画面。画像はテスト用の図形です](preview.png)
 
 ## はじめに
