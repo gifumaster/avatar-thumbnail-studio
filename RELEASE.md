@@ -1,13 +1,12 @@
-## 構図プリセット38・39を修正
+## 構図40「こちらを向いて座り込む」を更新
 
-- 38「俯瞰アングルの自撮り」は、途中で切れていた腕を画面左端まで補いました。
-- 39「片腕を預けて腰に手を添える」は、頭から足先まで残して余白を詰め、人物を約19％大きく表示しました。
+新しいデッサンの左右に白い余白を加え、横長の4:3に整えました。標準プリセットは計53種類です。Bridge の機能に変更はありません。
 
-どちらも横長の4:3です。v3.10.0 をお使いの場合は、ZIP 内の LayoutPresets から38番と39番の PNG だけを上書きし、構図ライブラリで「再読み込み」を押す方法でも更新できます。Bridge の機能に変更はありません。
+v3.10.1 をお使いの場合は、ZIP 内の LayoutPresets から「40 こちらを向いて座り込む.png」だけを上書きし、構図ライブラリで「再読み込み」を押す方法でも更新できます。
 
 ## Windows 版を使う
 
-下の **Assets** で **AvatarThumbnailStudio-v3.10.1-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
+下の **Assets** で **AvatarThumbnailStudio-v3.10.2-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
 
 - 顔と構図をそれぞれ名前付きで保存し、別の衣装でも再利用できます。
 - 画像の貼り付け、生成履歴からの再生成、衣装タグの判定に対応しました。
@@ -21,4 +20,4 @@ VCC または ALCOM に次のリポジトリ URL を登録し、**Avatar Thumbna
 
 Unity で三面図を撮影して Studio に送り、生成結果を VRChat SDK に反映できます。アップロードは SDK で内容を確認してから行ってください。旧版を Assets に導入済みの場合は、二重導入を避けてください。
 
-[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.10.1/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)
+[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.10.2/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)
