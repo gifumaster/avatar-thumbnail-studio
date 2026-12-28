@@ -1,4 +1,11 @@
-## 標準の構図プリセットを12種類追加
+## 背景・世界観と構図の更新
+
+- 「生成スタイル」を「背景・世界観」に変更し、白背景＋足元の影、緑一色、透過を追加しました。カスタムの指定には常時表示の追加プロンプトを使えます。
+- アバター名を生成設定の右に読み取り専用で表示します。
+- 構図画像だけを左右反転できます。画像に従う4項目は構図欄の下にまとめ、画像の指定中は非表示にしました。
+- 07 空中ジャンプを描き直し、13〜24を追加しました。
+
+## 標準の構図プリセット全24種類
 
 「構図ライブラリ」→「標準プリセット」でサンプルを選び、「選択した構図を適用」を押してください。保存済みの構図は「自分の構図」から使えます。
 
@@ -16,11 +23,23 @@
 - 10 脚を組んで座る
 - 11 風になびく振り向き
 - 12 同一人物の二面配置
+- 13 正面全身立ち
+- 14 背中見せ全身
+- 15 正面顔アップ
+- 16 歩み寄り
+- 17 前かがみで覗き込む
+- 18 両手でハート
+- 19 仰向け俯瞰
+- 20 ローアングル仁王立ち
+- 21 二面：正面と背面
+- 22 二面：全身と顔アップ
+- 23 二面：背中合わせ
+- 24 二面：立ちと座り
 
 
 ## Windows 版を使う
 
-下の **Assets** で **AvatarThumbnailStudio-v3.5.0-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
+下の **Assets** で **AvatarThumbnailStudio-v3.6.0-win-x64.zip** をダウンロードし、展開して AvatarThumbnailStudio.exe を起動してください。Windows 10 / 11 x64、.NET Framework 4.8 向けです。コード署名はありません。ZIP の SHA-256 は同名の .sha256 ファイルで確認できます。
 
 - 顔と構図をそれぞれ名前付きで保存し、別の衣装でも再利用できます。
 - 画像の貼り付け、生成履歴からの再生成、衣装タグの判定に対応しました。
@@ -34,4 +53,4 @@ VCC または ALCOM に次のリポジトリ URL を登録し、**Avatar Thumbna
 
 Unity で三面図を撮影して Studio に送り、生成結果を VRChat SDK に反映できます。アップロードは SDK で内容を確認してから行ってください。旧版を Assets に導入済みの場合は、二重導入を避けてください。
 
-[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.5.0/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)
+[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.6.0/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)

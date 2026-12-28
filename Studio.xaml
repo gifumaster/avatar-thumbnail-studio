@@ -114,15 +114,21 @@
 <GeometryDrawing Brush="#434E60" Geometry="M0,0 H10 V10 H0 Z M10,10 H20 V20 H10 Z"/>
 </DrawingGroup></DrawingBrush.Drawing></DrawingBrush></Border.Background></Border><TextBlock Name="Empty" HorizontalAlignment="Center" Foreground="#99A5BD">生成後にここで比較できます</TextBlock><Image Name="Result"/></Grid></DockPanel></Border>
 <Border Grid.Column="4" Background="#1A1E28" CornerRadius="12" Padding="14"><DockPanel>
-<TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Margin="0,0,0,12">生成設定</TextBlock>
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock Style="{StaticResource Title}">生成設定</TextBlock><TextBox Name="Avatar" IsReadOnly="True" Margin="10,0,0,0" Padding="0" BorderThickness="0" Background="Transparent" Foreground="#AFC6D8" TextAlignment="Right" VerticalAlignment="Center" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom">
 <CheckBox Name="Consent" Margin="0,10" FontSize="13" Foreground="White" VerticalAlignment="Center"><TextBlock TextWrapping="Wrap">構図画像を含む全参照画像・衣装等の利用規約を確認し、外部AIへの画像送信および画像生成が許可されていることを確認しました。</TextBlock></CheckBox>
 <Button Name="Go" FontSize="18" DockPanel.Dock="Right" Background="#84E3CC" Foreground="#102822" FontWeight="Bold" Padding="25,13" Margin="0">生成する</Button>
 </StackPanel>
 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">生成用途</TextBlock><ComboBox Name="Purpose"/></DockPanel>
-<DockPanel Margin="0,0,0,6"><TextBlock Width="94">生成スタイル</TextBlock><ComboBox Name="StyleList"/></DockPanel>
-<Border Name="LayoutArea" Background="#232A37" CornerRadius="7" Margin="0,0,0,7" Padding="7" AllowDrop="True">
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">背景・世界観</TextBlock><ComboBox Name="StyleList"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">アスペクト比</TextBlock><ComboBox Name="Ratio"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">表情</TextBlock><ComboBox Name="Expression"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">視線</TextBlock><ComboBox Name="Gaze"/></DockPanel>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">頭身・体型</TextBlock><ComboBox Name="Proportion" ToolTip="全身を直立で見たときの目安です。撮影範囲は変わりません。"/></DockPanel>
+<StackPanel Grid.Column="1"><TextBlock Margin="0,0,0,5">追加プロンプト（任意）</TextBlock>
+<TextBox Name="Extra" Height="52" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/></StackPanel>
+<Border Name="LayoutArea" Background="#232A37" CornerRadius="7" Margin="0,9,0,7" Padding="7" AllowDrop="True">
 <DockPanel>
 
 <Button Name="PickLayout" DockPanel.Dock="Left" Padding="7,4" ToolTip="構図を参照する PNG / JPEG を選択、またはここへドロップ">
@@ -131,23 +137,13 @@
 <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
 <DockPanel><Button Name="ClearLayout" DockPanel.Dock="Right" Background="Transparent" FontSize="12" Padding="4,4">解除</Button>
 <Button Name="OpenLayouts" FontSize="13" Padding="3,5">構図ライブラリ</Button></DockPanel>
-<TextBlock Name="LayoutNote" FontSize="12" Margin="3,4,0,0" TextWrapping="Wrap" Foreground="#AFC6D8"/>
+<Button Name="FlipLayout" FontSize="12" Padding="4,3" Margin="0,4,0,0" ToolTip="構図のみを反転します。もう一度押すと元に戻ります。">↔ 左右反転</Button><TextBlock Name="LayoutNote" FontSize="12" Margin="3,4,0,0" TextWrapping="Wrap" Foreground="#AFC6D8"/>
 </StackPanel>
 </DockPanel></Border>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">ポーズ</TextBlock><ComboBox Name="Pose"/></DockPanel>
-<DockPanel Margin="0,0,0,6"><TextBlock Width="94">アスペクト比</TextBlock><ComboBox Name="Ratio"/></DockPanel>
-<DockPanel Margin="0,0,0,6"><TextBlock Width="94">表情</TextBlock><ComboBox Name="Expression"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">撮影範囲</TextBlock><ComboBox Name="Framing"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">画面占有率</TextBlock><ComboBox Name="Coverage" ToolTip="指定範囲の人物が画面の高さに占める割合の目安です。"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">カメラアングル</TextBlock><ComboBox Name="Angle"/></DockPanel>
-<DockPanel Margin="0,0,0,6"><TextBlock Width="94">視線</TextBlock><ComboBox Name="Gaze"/></DockPanel>
-<DockPanel Margin="0,0,0,6"><TextBlock Width="94">頭身・体型</TextBlock><ComboBox Name="Proportion" ToolTip="全身を直立で見たときの目安です。撮影範囲は変わりません。"/></DockPanel>
-<Expander Header="詳細設定" Foreground="#EFF1F8" Background="#232A37" Padding="6"><StackPanel Margin="4,8">
-<StackPanel Grid.Column="1"><TextBlock Margin="0,0,0,5">追加プロンプト（任意）</TextBlock>
-<TextBox Name="Extra" Height="52" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/></StackPanel>
-<CheckBox Grid.Column="2" Name="Transparent" Foreground="#84E3CC" Margin="0,10" VerticalAlignment="Center" ToolTip="次の生成で背景透過を指定します。結果の透明部分は市松模様で確認できます。">背景透過</CheckBox>
-<Expander Name="AvatarPanel" Header="アバター名" IsExpanded="False" VerticalAlignment="Center" Foreground="#ACBDD6" Margin="0,0,12,0" ToolTip="履歴用の名前です。PC内だけに保存されます。"><TextBox Name="Avatar" Width="180" Margin="0,4,0,0"/></Expander>
-</StackPanel></Expander>
 </StackPanel></ScrollViewer></DockPanel></Border>
 </Grid>
 <DockPanel Name="ReferenceLibrary" Visibility="Collapsed" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=DockPanel}}">

@@ -34,6 +34,11 @@ partial class Studio {
         "呼吸を整え意識を一点に集中する","静かに目を閉じ穏やかに祈る","包み込むような優しい微笑み","感情を読み取れない幻想的な眼差し","仲間を守る強い意志を目元に込める",
         "胸を張り自慢げに笑う","舌を少し出して挑発する","いたずらっぽく片眉を上げて笑う","頬をふくらませてかわいく怒る","涙を浮かべながら必死にこらえる","弾けるような明るい笑顔で技を放つ"};
     static string[] battleExpressions {get{return shotOptions["Expression"].Concat(combatExpressions).ToArray();}}
+    bool IsTransparent {get{return (string)Menu("StyleList").SelectedItem=="透過";}}
+    void RestoreBackground(string style,bool transparent){
+        var menu=Menu("StyleList");
+        menu.SelectedIndex=Math.Max(0,menu.Items.IndexOf(transparent?"透過":style));
+    }
     void ChangePurpose(){
         var expression=Menu("Expression");
         var previous=expression.SelectedItem;
@@ -41,7 +46,8 @@ partial class Studio {
         expression.SelectedIndex=Math.Max(0,expression.Items.IndexOf(previous));
         Menu("Pose").ItemsSource=Battle?battlePoses:poses;
         Menu("Pose").SelectedIndex=0;
-        Check("Transparent").IsChecked=Battle||Menu("Purpose").SelectedIndex==2;
+        if(Battle||Menu("Purpose").SelectedIndex==2)Menu("StyleList").SelectedItem="透過";
+        else if(IsTransparent)Menu("StyleList").SelectedIndex=0;
     }
     string PurposeInstructions(){
         int i=Menu("Purpose").SelectedIndex;
@@ -56,7 +62,7 @@ partial class Studio {
             use=new[]{"衣装が見分けやすい仕上がり。","合成用の戦闘カットイン。文字、集中線、帯、発光エフェクト、追加武器は描かない。",
                 "合成用の素材。輪郭を明瞭にする。","縮小しても識別しやすい仕上がり。","光の演出で物語を感じる一枚絵に仕上げる。"}[i];
         }
-        return "\n生成用途："+purposes[i]+"。"+use+framing+(Check("Transparent").IsChecked==true?
+        return "\n生成用途："+purposes[i]+"。"+use+framing+(IsTransparent?
             "\n背景に関する他の指示より優先："+(Manual?"":"組み込み画像生成の transparent_background を true にして、")+"人物以外は完全透明のアルファチャンネル付きPNGにする。白背景、背景色、市松模様、床、背景の影は描かない。":"");
     }
     static readonly string[] poses={"おまかせ（未指定）","自然な立ち姿","振り向き","片手を腰に","腕組み","手を振る","ピースサイン","歩いている瞬間","腰掛ける","軽くジャンプ"};
@@ -155,7 +161,7 @@ partial class Studio {
     string Compose(string style,string ratio,string extra,int index){
         string[] moves=Battle?battleMoves:directions;
         if(index<0||index>=moves.Length)index=0;
-        string basic=BaseDirection(opt.Prompt,Check("Transparent").IsChecked==true,Menu("Purpose").SelectedIndex==4);
+        string basic=BaseDirection(opt.Prompt,IsTransparent||style=="緑一色"||style=="白背景＋足元の影",Menu("Purpose").SelectedIndex==4);
         bool adjust=Menu("Proportion").SelectedIndex>0;
         if(adjust)basic=basic.Replace("髪型、髪色、瞳の色、体型を維持する。","髪型、髪色、瞳の色を維持する。");
         if(Scope!=0)basic=basic.Replace("髪型、髪色、瞳の色","瞳の色");
@@ -171,12 +177,14 @@ partial class Studio {
             ?(layoutImage==null?"参照画像は1枚です。":"1枚目だけを外見と衣装の基準にします。")+"正面と見える範囲の側面から顔立ちを忠実に再現してください。"
             :"1枚目は体と衣装の資料、2枚目は差し替え用の顔アップです。顔立ちは2枚目の顔に差し替えてください。2枚目の頭の向きや撮影角度はコピーせず、指定ポーズの首と肩に合わせて同じ顔を別の角度から立体的に描き直してください。顔が異なる場合も1枚目の顔と混ぜず、輪郭・目の形と間隔・瞳の色と模様・まつ毛・眉・鼻・唇・肌・メイクは2枚目だけを基準にします。指定した表情と視線に合わせて自然に動かし、頭の角度、首との境界、光と陰影をなじませてください。差し替え範囲："+scopes[Scope]+"。"+scopeInstructions[Scope]+(adjust?"":"体型は1枚目を維持してください。")+"首から下の衣装・装飾品とマフラーの位置は1枚目を維持してください。2枚目の背景・衣装・構図を持ち込まないでください。"+(layoutImage==null?"一人だけを描いてください。":"全ての姿に同じ顔を適用してください。");
         return prompt+"\n"+reference+"\n"+basic+
-            "\nスタイル："+(style=="AIにおまかせ"?"衣装の特徴と配色に合わせる":style)+
+            (IsTransparent?"":style=="緑一色"?"\n背景はクロマキー用の完全に均一な不透明の緑一色（#00FF00）。影、グラデーション、床、模様、人物への緑の色かぶりは禁止。":
+            style=="白背景＋足元の影"?"\n背景は不透明な純白（#FFFFFF）。背景に描くのは人物の接地部分に沿う薄いグレーの柔らかい短い影だけ。床と壁の境界線、模様、小物、反射、グラデーションは不要。空中ポーズでは真下に淡い影を置く。地面が画角外なら影を省き、構図を変えない。":
+            "\n背景・世界観："+(style=="AIにおまかせ"?"衣装の特徴と配色に合わせる":style))+
             (string.IsNullOrWhiteSpace(extra)?"":"\n追加："+extra);
     }
     Entry CaptureEntry(TagGroup[] groups=null){
         string style=Menu("StyleList").Text,ratio=Menu("Ratio").Text,extra=Box("Extra").Text;
         string prompt=Compose(style,ratio,extra,Menu("Pose").SelectedIndex)+TagPrompt(groups??ReadTags());
-        return new Entry{Layout=layoutImage==null?null:"layout.png",BridgeSheet=bridgeSheet,FaceScope=face==null?null:scopes[Scope],Purpose=Menu("Purpose").Text,Transparent=Check("Transparent").IsChecked==true,Shot=SelectedShot(),Face=face==null?null:"face.png",Pose=Menu("Pose").Text,Avatar=Box("Avatar").Text,Style=style,Ratio=ratio,Extra=extra,Prompt=prompt,Engine=Manual?"ChatGPT / 手動":"Codex CLI / image_generation"};
+        return new Entry{Layout=layoutImage==null?null:"layout.png",BridgeSheet=bridgeSheet,FaceScope=face==null?null:scopes[Scope],Purpose=Menu("Purpose").Text,Transparent=IsTransparent,Shot=SelectedShot(),Face=face==null?null:"face.png",Pose=Menu("Pose").Text,Avatar=Box("Avatar").Text,Style=style,Ratio=ratio,Extra=extra,Prompt=prompt,Engine=Manual?"ChatGPT / 手動":"Codex CLI / image_generation"};
     }
 }

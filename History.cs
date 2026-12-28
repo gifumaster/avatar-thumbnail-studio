@@ -17,9 +17,9 @@ class Entry {
     public string Face,FaceScope,Layout;
     public string Source="source.png",Result="result.png";
     public string Heading {get{return (Accepted?"★  ":"")+(String.IsNullOrWhiteSpace(Avatar)?"名前なし":Avatar)+"    "+Date;}}
-    public string Summary {get{return String.Join("   /   ",new[]{Purpose??"アバターサムネイル",Style,Pose,Ratio,Transparent?"透過":null}.Where(s=>!String.IsNullOrEmpty(s)));}}
+    public string Summary {get{return String.Join("   /   ",new[]{Purpose??"アバターサムネイル",Style,Pose,Ratio,Transparent&&Style!="透過"?"透過":null}.Where(s=>!String.IsNullOrEmpty(s)));}}
     public string Keywords {get{return Tags??"";}}
-    public override string ToString(){return (Accepted?"★ ":"　 ")+Date+"    "+Avatar+"    "+Style+"    "+Ratio+"    "+(Purpose??"アバターサムネイル")+(Transparent?"（透過指定）":"")+"    "+(Pose??"未指定")+"    "+Consumption;}
+    public override string ToString(){return (Accepted?"★ ":"　 ")+Date+"    "+Avatar+"    "+Style+"    "+Ratio+"    "+(Purpose??"アバターサムネイル")+(Transparent&&Style!="透過"?"（透過指定）":"")+"    "+(Pose??"未指定")+"    "+Consumption;}
 }
 
 partial class Studio {
@@ -135,9 +135,9 @@ partial class Studio {
         Box("Avatar").Text=current.Avatar;Box("Extra").Text=current.Extra;
         Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,current.Purpose));
         RestoreShot(current.Shot);
-        Check("Transparent").IsChecked=current.Transparent;
+        RestoreBackground(current.Style,current.Transparent);
         Menu("Pose").SelectedIndex=Math.Max(0,Array.IndexOf(Battle?battlePoses:poses,current.Pose));
-        Menu("StyleList").SelectedItem=current.Style;Menu("Ratio").SelectedItem=current.Ratio;
+        Menu("Ratio").SelectedItem=current.Ratio;
         Preview();Show("Editor");Report("履歴を開きました。再生成には現在の基本プロンプトを使用します。");
     }
 }

@@ -60,7 +60,7 @@ partial class Studio {
         Menu("Pose").SelectedIndex=0;
         for(int i=0;i<purposes.Length;i++){
             Menu("Purpose").SelectedIndex=i;
-            if(!Compose("","4:3","",0).Contains(purposes[i])||Check("Transparent").IsChecked!=(i==1||i==2))throw new Exception("purpose");
+            if(!Compose("","4:3","",0).Contains(purposes[i])||IsTransparent!=(i==1||i==2))throw new Exception("purpose");
         }
         Menu("Purpose").SelectedIndex=1;
         for(int i=0;i<battleMoves.Length;i++){
@@ -78,7 +78,7 @@ partial class Studio {
         Menu("Purpose").SelectedIndex=0;
         if(Compose("","1:1","",2).Contains("鼻先と胸"))throw new Exception("turn");
         RestoreShot(null);Menu("Purpose").SelectedIndex=1;
-        Check("Transparent").IsChecked=false;
+        Menu("StyleList").SelectedIndex=0;
         Menu("Framing").SelectedIndex=1;
         string full=Compose("","4:3","",1);
         if(full.Contains("transparent_background")||full.Contains("バストアップで描く")||!full.Contains("全身"))throw new Exception("override");
@@ -103,6 +103,24 @@ partial class Studio {
         Check("LockFace").IsChecked=false;Check("Consent").IsChecked=true;
         PasteImage("LayoutArea",pngData);
         if(layoutImage==null||layoutImage.PixelWidth!=20||Check("Consent").IsChecked==true)throw new Exception("paste layout");
+        var pixelsLR=new byte[]{0,0,255,255,255,0,0,255};
+        SetLayoutReference(null,BitmapSource.Create(2,1,96,96,System.Windows.Media.PixelFormats.Bgra32,null,pixelsLR,8));
+        var afterFlip=new byte[8];
+        foreach(int red in new[]{0,255}){
+            Btn("FlipLayout").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            layoutImage.CopyPixels(afterFlip,8,0);
+            if(afterFlip[2]!=red||afterFlip[6]!=255-red||face.PixelWidth!=512)throw new Exception("flip layout");
+        }
+        Menu("StyleList").SelectedItem="白背景＋足元の影";
+        var white=CaptureEntry();
+        if(white.Transparent||!white.Prompt.Contains("#FFFFFF")||!white.Prompt.Contains("接地部分")||white.Prompt.Contains("似合う背景を生成")||white.Prompt.Contains("transparent_background"))throw new Exception("white shadow");
+        Menu("StyleList").SelectedItem="緑一色";
+        var green=CaptureEntry();
+        if(green.Transparent||!green.Prompt.Contains("#00FF00")||green.Prompt.Contains("似合う背景を生成")||green.Prompt.Contains("transparent_background"))throw new Exception("green");
+        Menu("StyleList").SelectedItem="透過";
+        if(!CaptureEntry().Transparent||CaptureEntry().Prompt.Contains("#00FF00"))throw new Exception("alpha");
+        RestoreBackground("カスタム",false);
+        if(Menu("StyleList").SelectedIndex!=0)throw new Exception("legacy style");
         PasteImage("DropArea",new DataObject(DataFormats.Text,"test"));
         if(layoutImage==null)throw new Exception("paste text");
         PasteImage("DropArea",bitmapData);
@@ -183,7 +201,7 @@ partial class Studio {
         Box("OutfitTags").Text="Street, Jacket, Wide_Pants, Boots, Black";window.UpdateLayout();
         var shot=new RenderTargetBitmap(1240,875,96,96,System.Windows.Media.PixelFormats.Pbgra32);
         shot.Render(window);Save(shot,Path.Combine(Root,"screen.png"));
-        if(C<Expander>("AvatarPanel").IsExpanded||Btn("AnalyzeTags").IsEnabled)throw new Exception("compact UI");
+        if(!Box("Avatar").IsReadOnly||Btn("AnalyzeTags").IsEnabled)throw new Exception("compact UI");
         var checkAt=Btn("TagActions").TranslatePoint(new Point(),window);
         var tagAt=Btn("AnalyzeTags").TranslatePoint(new Point(0,Btn("AnalyzeTags").ActualHeight),window);
         if(Math.Abs(checkAt.X-tagAt.X)>190||Math.Abs(checkAt.Y-tagAt.Y)>40)throw new Exception("tag button spacing");
@@ -258,7 +276,7 @@ partial class Studio {
         Btn("StarRecord").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         History();C<ListBox>("List").SelectedIndex=0;Restore();
         if(savedShot.Any(p=>SelectedShot()[p.Key]!=p.Value))throw new Exception("shot restore");
-        if(Scope!=2||!Battle||Check("Transparent").IsChecked!=true||face==null||Menu("Pose").SelectedIndex!=3||current.Usage.output_tokens!=498||!current.Accepted||Btn("Go").IsEnabled||result==null)throw new Exception("history");
+        if(Scope!=2||!Battle||IsTransparent!=true||face==null||Menu("Pose").SelectedIndex!=3||current.Usage.output_tokens!=498||!current.Accepted||Btn("Go").IsEnabled||result==null)throw new Exception("history");
         Box("Extra").Text="test";
         SavePreset("Profile");
         Write(LastSettings,Snapshot());
@@ -279,7 +297,7 @@ partial class Studio {
         if(!C<TextBlock>("Usage").Text.Contains(50664.ToString("N0")))throw new Exception("usage display");
         Write(Path.Combine(project,"metadata.json"),new Entry{Style="カスタム",Ratio="4:3"});
         History();C<ListBox>("List").SelectedIndex=0;Restore();
-        if(Scope!=0||Battle||Check("Transparent").IsChecked==true||!ShotInstructions().Contains("90%・寄り")||face!=null||Menu("Pose").SelectedIndex!=0||!C<TextBlock>("Usage").Text.Contains("記録なし"))throw new Exception("legacy");
+        if(Scope!=0||Battle||IsTransparent==true||!ShotInstructions().Contains("90%・寄り")||face!=null||Menu("Pose").SelectedIndex!=0||!C<TextBlock>("Usage").Text.Contains("記録なし"))throw new Exception("legacy");
         History();C<ListBox>("List").SelectedIndex=0;
         string originalDir=project;
         DeleteSelected(q=>false,d=>{throw new Exception("cancel ignored");});
@@ -337,7 +355,7 @@ partial class Studio {
         Btn("OpenLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         window.UpdateLayout();
         var samples=C<ListBox>("SavedReferences");
-        if(!standardLayouts||samples.Items.Count<2||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
+        if(!standardLayouts||samples.Items.Count<24||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
         var presetShot=new RenderTargetBitmap(744,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
         presetShot.Render(window);Save(presetShot,Path.Combine(Root,"presets.png"));
         var countBefore=samples.Items.Count;

@@ -16,19 +16,19 @@ partial class Studio {
     Preferences Snapshot(string name=null){
         return new Preferences{Name=name,Purpose=Menu("Purpose").Text,Style=Menu("StyleList").Text,
             Pose=Menu("Pose").Text,Ratio=Menu("Ratio").Text,Shot=SelectedShot(),
-            Transparent=Check("Transparent").IsChecked==true,Extra=name==null?null:Box("Extra").Text};
+            Transparent=IsTransparent,Extra=name==null?null:Box("Extra").Text};
     }
     void ApplyPreferences(Preferences value){
         if(value==null)return;
         Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,value.Purpose));
         RestoreShot(value.Shot);
-        Menu("StyleList").SelectedIndex=Math.Max(0,Menu("StyleList").Items.IndexOf(value.Style));
+        RestoreBackground(value.Style,value.Transparent);
         Menu("Pose").SelectedIndex=Math.Max(0,Menu("Pose").Items.IndexOf(value.Pose));
         if(value.Name!=null){
             if(Menu("Ratio").Items.Contains(value.Ratio))Menu("Ratio").SelectedItem=value.Ratio;
             Box("Extra").Text=value.Extra??"";
         }
-        Check("Transparent").IsChecked=value.Transparent;
+
         Check("Consent").IsChecked=false;
     }
     void SavePreset(string name){

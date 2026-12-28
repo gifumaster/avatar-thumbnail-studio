@@ -92,6 +92,13 @@ partial class Studio {
             var picker=new OpenFileDialog{Title="構図画像を選択",Filter="画像|*.png;*.jpg;*.jpeg"};
             if(picker.ShowDialog(window)==true)SetLayoutReference(picker.FileName);
         });
+        Click("FlipLayout",()=>{
+            if(layoutImage==null||job!=null)return;
+            var flipped=new TransformedBitmap(layoutImage,new System.Windows.Media.ScaleTransform(-1,1));
+            flipped.Freeze();
+            SetLayoutReference(null,flipped);
+            Report("構図を左右反転しました。もう一度押すと元に戻ります。");
+        });
         Click("ClearLayout",()=>SetLayoutReference(null));
         C<Border>("LayoutArea").Drop+=(o,e)=>Safe(()=>{
             var files=e.Data.GetData(DataFormats.FileDrop) as string[];
@@ -111,9 +118,9 @@ partial class Studio {
         bool active=layoutImage!=null;
         Btn("PickLayout").IsEnabled=source!=null;
         C<Image>("LayoutThumb").Source=layoutImage;
-        C<Image>("LayoutThumb").Visibility=Btn("ClearLayout").Visibility=active?Visibility.Visible:Visibility.Collapsed;
+        C<Image>("LayoutThumb").Visibility=Btn("FlipLayout").Visibility=Btn("ClearLayout").Visibility=active?Visibility.Visible:Visibility.Collapsed;
         C<TextBlock>("LayoutAdd").Visibility=active?Visibility.Collapsed:Visibility.Visible;
-        C<TextBlock>("LayoutNote").Text=active?"構図画像を優先\n複数の人物も同じアバターで再現":"任意 ・ Ctrl+V";
+        C<TextBlock>("LayoutNote").Text=active?"画像に合わせる項目：ポーズ・撮影範囲・画面占有率・カメラアングル":"任意 ・ Ctrl+V ｜ 指定すると下の4項目は画像に従います";
         foreach(string key in layoutControls){
             var row=(FrameworkElement)Menu(key).Parent;
             row.Visibility=active?Visibility.Collapsed:Visibility.Visible;
