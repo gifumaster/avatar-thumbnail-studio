@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.9.0.0")]
-[assembly: AssemblyFileVersion("3.9.0.0")]
+[assembly: AssemblyVersion("3.10.0.0")]
+[assembly: AssemblyFileVersion("3.10.0.0")]
 
 
 partial class Studio {
@@ -46,7 +46,7 @@ partial class Studio {
         Box("Log").ScrollToEnd();
     }
     void Show(string panel){
-        foreach(string n in new[]{"Editor","Prefs","Records","ReferenceLibrary"})C<FrameworkElement>(n).Visibility=n==panel?Visibility.Visible:Visibility.Collapsed;
+        foreach(string n in new[]{"Editor","Prefs","Records","ReferenceLibrary","Sketch"})C<FrameworkElement>(n).Visibility=n==panel?Visibility.Visible:Visibility.Collapsed;
         Refresh();
     }
     void Refresh(){
@@ -82,7 +82,7 @@ partial class Studio {
         Check("Crop").IsEnabled=result!=null;
         C<StackPanel>("Hint").Visibility=source==null?Visibility.Visible:Visibility.Collapsed;
         C<TextBlock>("Empty").Visibility=result==null?Visibility.Visible:Visibility.Collapsed;
-        RefreshLayoutReference();RefreshMode(idle,edit);
+        RefreshLayoutReference();RefreshMode(idle,edit);RefreshSketch();
     }
     void UpdateChips(){
         var panel=C<WrapPanel>("TagChips");
@@ -152,7 +152,7 @@ partial class Studio {
         Click("Pick",()=>PickReference(false));
         Check("LockFace").Checked+=(o,e)=>Refresh();
         Check("LockFace").Unchecked+=(o,e)=>Refresh();
-        SetupLayoutReference();SetupImagePaste();Click("PickFace",()=>PickReference(true));
+        SetupSketch();SetupLayoutReference();SetupImagePaste();Click("PickFace",()=>PickReference(true));
         Click("ClearFace",()=>{SetFace(null);Report("顔アップを解除しました");});
         C<Border>("FaceArea").Drop+=(o,e)=>Safe(()=>{
             var files=e.Data.GetData(DataFormats.FileDrop) as string[];

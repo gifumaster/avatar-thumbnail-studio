@@ -108,7 +108,7 @@ partial class Studio {
         if(list.SelectedIndex<0&&list.Items.Count>0)list.SelectedIndex=0;
         UpdateLibraryButtons();
     }
-    void StoreReference(string name){
+    void StoreReference(string name,BitmapSource sketch=null){
         name=name.Trim();
         if(name.Length==0)return;
         if(name.Length>60||name.IndexOfAny(Path.GetInvalidFileNameChars())>=0)
@@ -118,7 +118,7 @@ partial class Studio {
             throw new Exception("同じ名前の画像があります。別の名前を指定してください。");
         string path=Path.Combine(LibraryFolder,(layoutLibrary?"L":Scope.ToString())+"_"+name+".png");
         string temp=path+"."+Guid.NewGuid().ToString("N");
-        try{Save(layoutLibrary?layoutImage:face,temp);File.Move(temp,path);}
+        try{Save(sketch??(layoutLibrary?layoutImage:face),temp);File.Move(temp,path);}
         finally{if(File.Exists(temp))File.Delete(temp);}
         standardLayouts=false;ReloadLibrary(path);
         Report(LibraryKind+"を保存しました　"+name+(layoutLibrary?"":" ・ "+scopes[Scope]));

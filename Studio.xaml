@@ -14,7 +14,7 @@
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
 <Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="Presets" DockPanel.Dock="Right" Padding="12,9" Margin="0,0,8,0">プリセット ▾</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
 <ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
-<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.9.0</Run></TextBlock></DockPanel>
+<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.10.0</Run></TextBlock></DockPanel>
 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <DockPanel>
@@ -162,6 +162,7 @@
 <Button Name="FemaleLayouts" Padding="12,5" Margin="4,0">女性向け</Button>
 <Button Name="MaleLayouts" Padding="12,5">男性向け</Button>
 </StackPanel>
+<Button Name="CreateSketch" DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource Accent}" Padding="12,5">＋ デッサン作成</Button>
 <Button Name="ReloadLayouts" DockPanel.Dock="Right" Padding="12,5">再読み込み</Button>
 <TextBlock Name="LayoutCount" Foreground="#ACBDD6" Margin="12,0"/>
 </DockPanel>
@@ -183,10 +184,43 @@
 <TextBlock Margin="0,10,0,5">ログ（今回の起動中）</TextBlock><TextBox Name="Log" TextWrapping="Wrap" Height="75" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
 <StackPanel Orientation="Horizontal" Margin="0,10"><Button Name="Sessions" Margin="0,0,12,0">撮影データの管理</Button><Button Name="Apply" Background="#386D65">保存して戻る</Button><Button Name="Back" Margin="10,0">戻る</Button></StackPanel>
 </StackPanel>
+<DockPanel Name="Sketch" Visibility="Collapsed" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=DockPanel}}">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+<Button Name="SketchBack" DockPanel.Dock="Right">ライブラリに戻る</Button>
+<TextBlock Style="{StaticResource Title}">構図デッサン作成</TextBlock>
+<TextBlock Margin="20,0" Foreground="#ACBDD6">保存したデッサンは「自分の構図」から何度でも使えます。</TextBlock>
+</DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+<Button Name="SaveSketch" DockPanel.Dock="Right" Style="{StaticResource Accent}" Margin="12,0,0,0">自分の構図に保存</Button>
+<TextBlock Margin="0,0,12,0">構図名</TextBlock><TextBox Name="SketchName" MaxLength="60"/>
+</DockPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+<CheckBox Name="SketchConsent" Foreground="White" Margin="0,0,0,10">参考画像の外部AIへの送信と画像生成が許可されていることを確認しました。</CheckBox>
+<WrapPanel>
+<TextBlock Margin="0,0,10,0">素体</TextBlock>
+<ComboBox Name="SketchBody" SelectedIndex="0" Width="180"><ComboBoxItem>元画像に合わせる</ComboBoxItem><ComboBoxItem>女性</ComboBoxItem><ComboBoxItem>男性</ComboBoxItem></ComboBox>
+<Button Name="RunSketch" Style="{StaticResource Accent}" Margin="12,0"/>
+<Button Name="CopySketchInput">参考画像をコピー</Button>
+</WrapPanel></StackPanel>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+<DockPanel Grid.Column="0" Margin="0,0,6,0">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+<Button Name="PasteInput" DockPanel.Dock="Right" Padding="10,5" Margin="6,0,0,0">貼り付け</Button>
+<Button Name="PickInput" DockPanel.Dock="Right" Padding="10,5">画像を選択</Button>
+<TextBlock FontWeight="SemiBold">参考画像</TextBlock></DockPanel>
+<Border Background="#1A1E28" CornerRadius="8" Padding="10"><Image Name="SketchInput" Stretch="Uniform"/></Border></DockPanel>
+<DockPanel Grid.Column="1" Margin="6,0,0,0">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+<Button Name="PasteOutput" DockPanel.Dock="Right" Padding="10,5" Margin="6,0,0,0">貼り付け</Button>
+<Button Name="PickOutput" DockPanel.Dock="Right" Padding="10,5">画像を選択</Button>
+<TextBlock FontWeight="SemiBold">デッサンのプレビュー</TextBlock></DockPanel>
+<Border Background="#1A1E28" CornerRadius="8" Padding="10"><Image Name="SketchOutput" Stretch="Uniform"/></Border></DockPanel>
+</Grid></DockPanel>
 <DockPanel Name="Records" Visibility="Collapsed">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
 <TextBlock FontSize="19" FontWeight="SemiBold" Margin="0,0,20,0">生成履歴</TextBlock>
 <Button Name="ClearSearch" DockPanel.Dock="Right" Padding="10,6">クリア</Button>
+<CheckBox Name="Gallery" DockPanel.Dock="Right" Foreground="#84E3CC" VerticalAlignment="Center" Margin="10,0">画像のみ</CheckBox>
 <CheckBox Name="Stars" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#FFCF76" Margin="14,0">★ 採用のみ</CheckBox>
 <TextBlock Name="Count" DockPanel.Dock="Right" Margin="12,0,0,0" Foreground="#84E3CC"/>
 <TextBlock Margin="0,0,8,0" Foreground="#ACBDD6">検索</TextBlock>
@@ -198,19 +232,30 @@
 <Button Name="StarRecord" DockPanel.Dock="Right" IsEnabled="False">★ 採用を切り替え</Button>
 <Button Name="Restore" IsEnabled="False" Background="#386D65" Margin="0,0,12,0">選択した履歴を開く</Button>
 </DockPanel>
-<ListBox Name="List" Background="#101218" BorderThickness="0" Foreground="White" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True">
+<ListBox Name="List" Tag="{Binding IsChecked,ElementName=Gallery}" Background="#101218" BorderThickness="0" Foreground="White" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True">
+<ListBox.Style><Style TargetType="ListBox"><Style.Triggers>
+<DataTrigger Binding="{Binding IsChecked,ElementName=Gallery}" Value="True">
+<Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></Setter.Value></Setter>
+</DataTrigger></Style.Triggers></Style></ListBox.Style>
 <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Template"><Setter.Value>
 <ControlTemplate TargetType="ListBoxItem">
 <Border Name="Tile" Margin="0,0,6,7" Padding="9" CornerRadius="8" Background="#1A1E28" BorderBrush="#2A3140" BorderThickness="1">
 <DockPanel DataContext="{TemplateBinding Content}">
-<Border Width="126" Height="94" Background="#101218" CornerRadius="4" Margin="0,0,16,0"><Image Name="PreviewImage" Stretch="Uniform"/></Border>
-<StackPanel VerticalAlignment="Center">
+<Border Name="Photo" Width="126" Height="94" Background="#101218" CornerRadius="4" Margin="0,0,16,0"><Image Name="PreviewImage" Stretch="Uniform"/></Border>
+<StackPanel Name="Details" VerticalAlignment="Center">
 <TextBlock Text="{Binding Heading}" Foreground="#F4F6FA" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
 <TextBlock Text="{Binding Summary}" Foreground="#CCD6E8" Margin="0,5" TextTrimming="CharacterEllipsis"/>
 <TextBlock Text="{Binding Keywords}" Foreground="#84E3CC" TextTrimming="CharacterEllipsis"/>
 <TextBlock Text="{Binding Consumption}" Foreground="#9DAFC5" FontSize="12" Margin="0,4,0,0"/>
 </StackPanel></DockPanel></Border>
 <ControlTemplate.Triggers>
+<DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
+<Setter TargetName="Details" Property="Visibility" Value="Collapsed"/>
+<Setter TargetName="Photo" Property="Margin" Value="0"/>
+<Setter TargetName="Photo" Property="Width" Value="212"/>
+<Setter TargetName="Photo" Property="Height" Value="159"/>
+<Setter TargetName="Tile" Property="Padding" Value="4"/>
+</DataTrigger>
 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#242C3C"/></Trigger>
 <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#20383C"/><Setter TargetName="Tile" Property="BorderBrush" Value="#84E3CC"/></Trigger>
 </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>

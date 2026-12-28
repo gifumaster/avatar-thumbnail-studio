@@ -55,12 +55,16 @@ partial class Studio {
         };
         C<TextBlock>("Count").Text=list.Items.Count+" 件";
     }
+    static readonly System.Threading.SemaphoreSlim previewSlots=new System.Threading.SemaphoreSlim(4);
     static async void LoadHistoryPreview(object sender,RoutedEventArgs e){
         var row=(ListBoxItem)sender;
         var image=row.Template.FindName("PreviewImage",row) as Image;
         if(image==null||image.Source!=null)return;
         string path=Path.Combine((string)row.Tag,"result.png");
         try{
+            await previewSlots.WaitAsync();
+            try{
+            if(!row.IsLoaded||image.Source!=null)return;
             var thumb=await System.Threading.Tasks.Task.Run(()=>{
                 using(var stream=File.OpenRead(path)){
                     var b=new BitmapImage();
@@ -69,6 +73,7 @@ partial class Studio {
                 }
             });
             if(row.IsLoaded)image.Source=thumb;
+            }finally{previewSlots.Release();}
         }catch(Exception){image.ToolTip="プレビューを読み込めませんでした。";}
     }
     Action<string> openHistoryPath=path=>{
