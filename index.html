@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avatar Thumbnail Studio | VRChat アバターのサムネイル作成</title>
-<meta name="description" content="Unity 連携で三面図の準備は不要。アバターの正面・側面・背面と顔アップを自動撮影し、ChatGPT や Codex CLI で VRChat 用のサムネイルを生成できます。">
+<meta name="description" content="Unity 連携と構図プリセットで、三面図もポーズも準備不要。アバターの正面・側面・背面と顔アップを自動撮影し、ChatGPT や Codex CLI で VRChat 用のサムネイルを生成できます。">
 <link rel="icon" href="Studio.png">
 <link rel="stylesheet" href="style.css?v=4">
 </head>
@@ -15,7 +15,7 @@
 <div class="hero"><section>
 <div><strong>WINDOWS 10 / 11 ・ x64</strong>
 <h1>Unity から、手軽に<br><span>サムネイル生成。</span></h1>
-<p><b>三面図を自分で用意する必要はありません。</b><br>Unity 連携ツール「Bridge」がアバターを自動撮影。Studio でポーズや表情を選んで、VRChat 用のサムネイルを作れます。</p>
+<p><b>三面図も、ポーズも自分で用意する必要はありません。</b><br>Unity 連携ツール「Bridge」がアバターを自動撮影。39 種類の構図から好きなポーズを選んで、VRChat 用のサムネイルを作れます。</p>
 <a class="button" href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/download/v3.8.1/AvatarThumbnailStudio-v3.8.1-win-x64.zip">↓　Windows 版をダウンロード</a>
 <small>v3.8.1　·　ZIP 形式　·　<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest">最新版を確認 ↗</a></small><a class="requirements-link" href="#start">Unity 連携の始め方 ↓</a>　<a class="requirements-link" href="#requirements">ChatGPT・Codex の利用条件を確認 ↓</a></div>
 <figure><a href="history.png?v=2"><img src="history.png?v=2" alt="三面図と顔アップから生成した正面と振り向き姿のサムネイル。操作画面を拡大"></a><figcaption>Unity で撮影した三面図と顔アップ（左）から生成したサムネイル（中央）</figcaption></figure>
@@ -24,7 +24,7 @@
 <ol>
 <li><h3>初回だけ、Bridge を追加</h3>Windows 版の ZIP を展開し、VCC または ALCOM で Unity プロジェクトに Avatar Thumbnail Studio Bridge を追加します。<br><a href="https://github.com/gifumaster/avatar-thumbnail-studio#unity-連携windows">Bridge の導入手順を見る ↗</a></li>
 <li><h3>アバターを選んで自動撮影</h3>Unity の Hierarchy でアバター横のカメラをクリックし、「撮影して Studio を開く」を選びます。正面・側面・背面を撮影して三面図にまとめ、Studio に取り込みます。顔アップも一緒に撮影できます。初回は AvatarThumbnailStudio.exe を指定してください。</li>
-<li><h3>好きな構図で生成して保存</h3>Studio で構図や表情を選び、ChatGPT で手動生成するか、Codex CLI で自動生成します。気に入った一枚をトリミングして PNG で保存できます。</li>
+<li><h3>好きな構図で生成して保存</h3>Studio で構図や表情を選び、ChatGPT で手動生成するか、Codex CLI で自動生成します。気に入った一枚をトリミングして PNG で保存できます。<p><b>※ 生成されるのは 2D 画像です。</b>ポーズや衣装の形によっては、元の 3D アバターで同じ見た目を再現できない場合があります。</p></li>
 </ol>
 <p><b>Unity を使わない場合</b>は、お手持ちの二面図・三面図（PNG／JPEG）を Studio にドロップして始められます。</p>
 </section>
