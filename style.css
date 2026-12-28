@@ -47,3 +47,9 @@ h1{font-size:clamp(24px,8.6vw,46px)}
 .button{padding:13px;font-size:15px}
 #news p{gap:14px}
 }
+.requirements-link{display:inline-block;margin-top:12px;font-size:14px}
+#requirements{border-top:1px solid #dbe4ef}
+#requirements .grid{margin-top:24px}
+#requirements .grid>div{background:#f4f8fe;border-radius:12px;padding:24px;margin-bottom:16px}
+#requirements p{margin-bottom:12px}
+#requirements b{color:#102644}
