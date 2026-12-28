@@ -114,6 +114,9 @@ partial class Studio {
         Menu("StyleList").SelectedItem="白背景＋足元の影";
         var white=CaptureEntry();
         if(white.Transparent||!white.Prompt.Contains("#FFFFFF")||!white.Prompt.Contains("接地部分")||white.Prompt.Contains("似合う背景を生成")||white.Prompt.Contains("transparent_background"))throw new Exception("white shadow");
+        Menu("StyleList").SelectedItem="白背景＋シルエット影";
+        var silhouette=CaptureEntry();
+        if(silhouette.Transparent||!silhouette.Prompt.Contains("#D9D9D9")||!silhouette.Prompt.Contains("右下")||silhouette.Prompt.Contains("接地部分")||silhouette.Prompt.Contains("似合う背景を生成")||silhouette.Prompt.Contains("transparent_background"))throw new Exception("silhouette shadow");
         Menu("StyleList").SelectedItem="緑一色";
         var green=CaptureEntry();
         if(green.Transparent||!green.Prompt.Contains("#00FF00")||green.Prompt.Contains("似合う背景を生成")||green.Prompt.Contains("transparent_background"))throw new Exception("green");
@@ -355,7 +358,7 @@ partial class Studio {
         Btn("OpenLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         window.UpdateLayout();
         var samples=C<ListBox>("SavedReferences");
-        if(!standardLayouts||samples.Items.Count<24||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
+        if(!standardLayouts||samples.Items.Count<34||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
         var presetShot=new RenderTargetBitmap(744,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
         presetShot.Render(window);Save(presetShot,Path.Combine(Root,"presets.png"));
         var countBefore=samples.Items.Count;

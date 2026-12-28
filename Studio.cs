@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.6.0.0")]
-[assembly: AssemblyFileVersion("3.6.0.0")]
+[assembly: AssemblyVersion("3.7.0.0")]
+[assembly: AssemblyFileVersion("3.7.0.0")]
 
 
 partial class Studio {
@@ -136,7 +136,7 @@ partial class Studio {
         if(String.IsNullOrWhiteSpace(opt.HistoryFolder))opt.HistoryFolder=Path.Combine(Root,"projects");
         if(Projects==Path.Combine(Root,"projects"))Directory.CreateDirectory(Projects);
 
-        Menu("StyleList").ItemsSource="AIにおまかせ|ファンタジー|写真・スタジオ撮影|ゴシック|サイバーパンク|ストリートファッション|日常・カジュアル|シネマティック|白背景＋足元の影|緑一色|透過".Split('|');
+        Menu("StyleList").ItemsSource="AIにおまかせ|ファンタジー|写真・スタジオ撮影|ゴシック|サイバーパンク|ストリートファッション|日常・カジュアル|シネマティック|白背景＋足元の影|白背景＋シルエット影|緑一色|透過".Split('|');
         opt.Prompt=opt.Prompt.Replace("添付画像はVRChat向け3Dアバターの正面・背面の二面図です。","添付画像はVRChat向け3Dアバターの二面図（正面・背面）または三面図（正面・側面・背面）です。並び順に依存せず、各方向を同一人物の資料として照合し、側面があれば髪や衣装の厚み・シルエット・装飾の位置にも反映してください。").Replace("二面図ではなく、一人のキャラクター","二面図や三面図の並びを再現せず、一人のキャラクター");
         opt.Prompt=opt.Prompt.Replace("元のアバターの顔立ちを可能な限り忠実に維持する。","顔の再現性を最優先し、顔の輪郭、目の形と間隔、瞳の色・模様・ハイライト、まつ毛、眉、鼻、口元、メイクを忠実に維持する。表情や画角を変えても顔の比率を変えず、美化や別人化を避ける。");
         timer.Interval=TimeSpan.FromMilliseconds(250);timer.Tick+=(o,e)=>Tick();

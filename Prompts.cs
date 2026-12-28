@@ -161,7 +161,7 @@ partial class Studio {
     string Compose(string style,string ratio,string extra,int index){
         string[] moves=Battle?battleMoves:directions;
         if(index<0||index>=moves.Length)index=0;
-        string basic=BaseDirection(opt.Prompt,IsTransparent||style=="緑一色"||style=="白背景＋足元の影",Menu("Purpose").SelectedIndex==4);
+        string basic=BaseDirection(opt.Prompt,IsTransparent||style=="緑一色"||style=="白背景＋足元の影"||style=="白背景＋シルエット影",Menu("Purpose").SelectedIndex==4);
         bool adjust=Menu("Proportion").SelectedIndex>0;
         if(adjust)basic=basic.Replace("髪型、髪色、瞳の色、体型を維持する。","髪型、髪色、瞳の色を維持する。");
         if(Scope!=0)basic=basic.Replace("髪型、髪色、瞳の色","瞳の色");
@@ -178,6 +178,7 @@ partial class Studio {
             :"1枚目は体と衣装の資料、2枚目は差し替え用の顔アップです。顔立ちは2枚目の顔に差し替えてください。2枚目の頭の向きや撮影角度はコピーせず、指定ポーズの首と肩に合わせて同じ顔を別の角度から立体的に描き直してください。顔が異なる場合も1枚目の顔と混ぜず、輪郭・目の形と間隔・瞳の色と模様・まつ毛・眉・鼻・唇・肌・メイクは2枚目だけを基準にします。指定した表情と視線に合わせて自然に動かし、頭の角度、首との境界、光と陰影をなじませてください。差し替え範囲："+scopes[Scope]+"。"+scopeInstructions[Scope]+(adjust?"":"体型は1枚目を維持してください。")+"首から下の衣装・装飾品とマフラーの位置は1枚目を維持してください。2枚目の背景・衣装・構図を持ち込まないでください。"+(layoutImage==null?"一人だけを描いてください。":"全ての姿に同じ顔を適用してください。");
         return prompt+"\n"+reference+"\n"+basic+
             (IsTransparent?"":style=="緑一色"?"\n背景はクロマキー用の完全に均一な不透明の緑一色（#00FF00）。影、グラデーション、床、模様、人物への緑の色かぶりは禁止。":
+            style=="白背景＋シルエット影"?"\n背景は不透明な純白（#FFFFFF）。完成した人物の髪・衣装・小物を含む輪郭をそのまま薄いグレー（#D9D9D9）一色で塗ったシルエット影を背面に重ね、右下に画面短辺の約2%だけ平行移動。人物と同じ大きさ・形・角度で、はみ出す部分だけ見せる。ぼかし、内部の線や模様、床の影、白い縁取りは不要。構図と人数は維持する。":
             style=="白背景＋足元の影"?"\n背景は不透明な純白（#FFFFFF）。背景に描くのは人物の接地部分に沿う薄いグレーの柔らかい短い影だけ。床と壁の境界線、模様、小物、反射、グラデーションは不要。空中ポーズでは真下に淡い影を置く。地面が画角外なら影を省き、構図を変えない。":
             "\n背景・世界観："+(style=="AIにおまかせ"?"衣装の特徴と配色に合わせる":style))+
             (string.IsNullOrWhiteSpace(extra)?"":"\n追加："+extra);

@@ -27,7 +27,7 @@ jobs:
           $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip).Path)
           try {
             $presets = @(Get-ChildItem LayoutPresets/*.png)
-            if ($presets.Count -lt 24) { throw 'Missing layout presets' }
+            if ($presets.Count -lt 34) { throw 'Missing layout presets' }
             foreach ($image in $presets) {
               if (!$archive.GetEntry("LayoutPresets/$($image.Name)")) { throw "Missing preset $($image.Name)" }
             }
