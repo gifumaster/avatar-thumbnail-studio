@@ -6,7 +6,7 @@ $manifest=Get-Content "$root/package.json" -Raw | ConvertFrom-Json
 $id=$manifest.name
 $v=$manifest.version
 if($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v"){throw 'VPM tag mismatch'}
-$repo='https://github.com/gifumaster/avatar-thumbnail-maker/releases'
+$repo='https://github.com/gifumaster/avatar-thumbnail-studio/releases'
 $out=[IO.Directory]::CreateDirectory($Destination).FullName
 $file="$id-$v.zip"
 $zip=Join-Path $out $file

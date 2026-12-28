@@ -10,8 +10,8 @@
 
 VCC または ALCOM に次のリポジトリ URL を登録し、**Avatar Thumbnail Studio Bridge** を追加してください。
 
-`https://github.com/gifumaster/avatar-thumbnail-maker/releases/latest/download/index.json`
+`https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest/download/index.json`
 
 Unity で三面図を撮影して Studio に送り、生成結果を VRChat SDK に反映できます。アップロードは SDK で内容を確認してから行ってください。旧版を Assets に導入済みの場合は、二重導入を避けてください。
 
-[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-maker/blob/v3.4.0/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-maker/issues)
+[導入手順と使い方](https://github.com/gifumaster/avatar-thumbnail-studio/blob/v3.4.0/README.md) · [不具合の報告](https://github.com/gifumaster/avatar-thumbnail-studio/issues)
