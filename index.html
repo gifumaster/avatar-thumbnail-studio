@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Thumbnail Studio | VRChat アバターのサムネイル作成</title>
+<meta name="description" content="二面図・三面図からアバターのサムネイルや立ち絵を作れる Windows アプリ。ChatGPT・Codex CLI での画像生成と Unity での撮影に対応。">
+<link rel="icon" href="Studio.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="./"><img src="Studio.png" width="38" height="38" alt="">Avatar Thumbnail Studio</a>
+<nav><a href="#features">主な機能</a><a href="#start">使い方</a><a href="#news">更新履歴</a><a href="https://github.com/gifumaster/avatar-thumbnail-studio">GitHub ↗</a></nav></header>
+<main>
+<div class="hero"><section>
+<div><strong>WINDOWS 10 / 11 ・ x64</strong>
+<h1>うちのアバターを、<br><span>とっておきの一枚に。</span></h1>
+<p>二面図や三面図から、VRChat 用のサムネイルや立ち絵を作成。ポーズや表情を選んで生成し、気に入った一枚を PNG で保存できます。</p>
+<a class="button" href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/download/v3.7.1/AvatarThumbnailStudio-v3.7.1-win-x64.zip">↓　Windows 版をダウンロード</a>
+<small>v3.7.1　·　ZIP 形式　·　<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest">最新版を確認 ↗</a></small></div>
+<figure><a href="preview.png"><img src="preview.png" alt="左に参照画像、中央に生成結果、右に生成設定が並ぶ操作画面を拡大"></a><figcaption>バトルカットインの設定画面（テスト用の図形を使用）</figcaption></figure>
+</section></div>
+<section id="features"><strong>FEATURES</strong><h2>主な機能</h2>
+<div class="grid">
+<article><h3>34 種類の構図から選ぶ</h3><p>振り向きやしゃがみ込みなど、見本を見ながらポーズを選択。自分で用意した構図画像も使えます。</p>
+<div class="poses"><img src="01.png" alt="手を伸ばして誘う"><img src="02.png" alt="肩越しの振り向き"><img src="03.png" alt="しゃがみ込み"></div></article>
+<article><h3>顔立ちや髪型を指定する</h3><p>顔アップを追加して、顔だけを参照するか、髪型まで含めるかを選べます。よく使う顔はライブラリに保存できます。</p></article>
+<article><h3>Unity から直接取り込む</h3><p>連携ツールの Bridge で三面図と顔アップを撮影。プレビューで写り方を確認して、そのまま Studio で開けます。</p></article>
+<article><h3>生成履歴から仕上げる</h3><p>過去の画像を検索して、気に入った設定を再利用。採用した画像は用途に合わせてトリミングできます。</p></article>
+</div></section>
+<div class="tint"><section id="start"><strong>GET STARTED</strong><h2>使い始めるには</h2>
+<ol>
+<li><h3>ZIP を展開して起動</h3>Windows 版を展開し、AvatarThumbnailStudio.exe を開きます。.NET Framework 4.8 が必要です。配布版は未署名です。</li>
+<li><h3>参照画像をドロップ</h3>正面と背面、必要なら側面も含めた PNG または JPEG を 1 枚用意します。画像や衣装などの利用規約で、外部 AI への送信・生成・加工が許可されていることを確認してください。</li>
+<li><h3>生成して PNG に保存</h3>手動なら指示文と画像を ChatGPT に貼り付けて送信し、完成画像を取り込みます。自動生成には認証済みの Codex CLI を使います。</li>
+</ol><a href="https://github.com/gifumaster/avatar-thumbnail-studio#readme">詳しい使い方と Unity 連携の手順 ↗</a></section></div>
+<section id="news"><strong>RELEASES</strong><h2>更新履歴</h2>
+<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.7.1">v3.7.1</a>6 種類のポーズを調整し、二面構図のプリセットを整理しました。</p>
+<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.7.0">v3.7.0</a>三面図の撮影範囲を自動調整。構図プリセットを 34 種類に増やしました。</p>
+<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.6.0">v3.6.0</a>構図プリセットと左右反転、新しい背景を追加しました。</p>
+<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases">すべてのリリース ↗</a></section>
+</main>
+<footer>Avatar Thumbnail Studio by gifumaster<a href="https://github.com/gifumaster/avatar-thumbnail-studio/issues">不具合を報告 ↗</a></footer>
+</body></html>
