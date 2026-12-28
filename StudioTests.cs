@@ -361,6 +361,9 @@ partial class Studio {
         if(!standardLayouts||samples.Items.Count<34||samples.Items.Cast<SavedReference>().Any(i=>i.Thumb==null)||Btn("DeleteReference").IsVisible)throw new Exception("standard layout list");
         var presetShot=new RenderTargetBitmap(744,525,57.6,57.6,System.Windows.Media.PixelFormats.Pbgra32);
         presetShot.Render(window);Save(presetShot,Path.Combine(Root,"presets.png"));
+        var namesInOrder=samples.Items.Cast<SavedReference>().Select(i=>i.Name).ToArray();
+        var pairs=namesInOrder.Where(s=>s.Contains("二面")).OrderBy(s=>s).ToArray();
+        if(pairs.Length<8||!namesInOrder.Skip(namesInOrder.Length-pairs.Length).SequenceEqual(pairs))throw new Exception("paired layouts last");
         var countBefore=samples.Items.Count;
         File.Copy(args[2],Path.Combine(PresetImages,"sample.png"));
         Btn("ReloadLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

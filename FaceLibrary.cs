@@ -64,7 +64,8 @@ partial class Studio {
         if(Directory.Exists(folder)){
             var files=Directory.GetFiles(folder,standardLayouts?"*":"?_*.png")
                 .Where(p=>!standardLayouts||new[]{".png",".jpg",".jpeg"}.Contains(Path.GetExtension(p),StringComparer.OrdinalIgnoreCase))
-                .OrderBy(p=>standardLayouts?Path.GetFileName(p):Path.GetFileName(p).Substring(2));
+                .OrderBy(p=>standardLayouts && Path.GetFileNameWithoutExtension(p).Contains("二面"))
+                .ThenBy(p=>standardLayouts?Path.GetFileName(p):Path.GetFileName(p).Substring(2));
             foreach(var path in files){
                 string name=Path.GetFileNameWithoutExtension(path);
                 int range=0;
