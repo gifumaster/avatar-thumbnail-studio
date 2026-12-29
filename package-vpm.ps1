@@ -5,6 +5,10 @@ $root=Join-Path $PSScriptRoot 'Bridge'
 $manifest=Get-Content "$root/package.json" -Raw | ConvertFrom-Json
 $id=$manifest.name
 $v=$manifest.version
+# The VRC SDK requirement is independent of Studio/Bridge release numbers.
+# Update this supported range deliberately when dropping SDK compatibility.
+$expectedSdkRange='>=3.10.2 <4.0.0'
+if($manifest.vpmDependencies.'com.vrchat.avatars' -ne $expectedSdkRange){throw "Invalid VRChat SDK dependency; expected $expectedSdkRange"}
 if($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v"){throw 'VPM tag mismatch'}
 $repo='https://github.com/gifumaster/avatar-thumbnail-studio/releases'
 $out=[IO.Directory]::CreateDirectory($Destination).FullName
