@@ -408,6 +408,7 @@ partial class Studio {
         DeleteSelected(q=>true,d=>Directory.Move(d,Path.Combine(Root,"mockRecycle")));
         if(C<ListBox>("List").Items.Count!=0||project!=null||result!=null||!File.Exists(Path.Combine(Root,"mockRecycle","metadata.json")))throw new Exception("delete");
         TestManual(args);
+        TestRepair();
         string id=Guid.NewGuid().ToString("N");
         string dir=Directory.CreateDirectory(Path.Combine(Root,"Bridge",id)).FullName;
         Write(Path.Combine(dir,"request.json"),new {avatar="試験"});
@@ -576,6 +577,71 @@ partial class Studio {
         if(unityDir!=second||face!=null||Box("Avatar").Text!="再撮影"||window.Title.Contains("試験"))throw new Exception("reuse");
         window.Close();
         Console.WriteLine("PASS "+Root+" END");
+    }
+    void TestRepair(){
+        var prior=project;
+        var old=RepairPixels(result);
+        int w=result.PixelWidth,h=result.PixelHeight;
+        var test=new RepairDialog(this,prior,current);
+        var view=test.dialog;
+        view.Show();view.UpdateLayout();
+        var ink=(System.Windows.Controls.InkCanvas)view.FindName("Paint");
+        if(((Button)view.FindName("Generate")).IsEnabled)throw new Exception("repair consent");
+        bool emptyRejected=false;
+        try{RepairMask(ink.Strokes,w,h);}catch(Exception ex){emptyRejected=ex.Message.Contains("ブラシ");}
+        if(!emptyRejected)throw new Exception("empty repair");
+        var pts=new System.Windows.Input.StylusPointCollection();
+        pts.Add(new System.Windows.Input.StylusPoint(50,50));
+        pts.Add(new System.Windows.Input.StylusPoint(120,50));
+        ink.Strokes.Add(new System.Windows.Ink.Stroke(pts,ink.DefaultDrawingAttributes));
+        var mask=RepairMask(ink.Strokes,w,h);
+        foreach(string key in new[]{"Clear","Undo","Erase","Brush","Compare","Compare"})
+            ((Button)view.FindName(key)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(ink.Strokes.Count!=1||!ink.IsVisible)throw new Exception("mask undo");
+        var patch=BitmapSource.Create(w,h,96,96,System.Windows.Media.PixelFormats.Bgra32,null,new byte[w*h*4],w*4);
+        var snap=new RenderTargetBitmap(742,546,67.2,67.2,System.Windows.Media.PixelFormats.Pbgra32);
+        snap.Render(view);Save(snap,Path.Combine(Root,"repair-screen.png"));
+        ((ComboBox)view.FindName("Kind")).SelectedIndex=2;
+        test.Review(patch,mask);
+        view.UpdateLayout();
+        var right=(Image)view.FindName("Photo");
+        var divider=(Slider)view.FindName("Divider");
+        var keep=(CheckBox)view.FindName("KeepOutside");
+        if(right.Source!=patch||right.Clip.Bounds.Left!=w/2||keep.IsChecked==true)throw new Exception("initial split");
+        var comparison=new RenderTargetBitmap(848,624,76.8,76.8,System.Windows.Media.PixelFormats.Pbgra32);
+        comparison.Render(view);Save(comparison,Path.Combine(Root,"compare-screen.png"));
+        foreach(string name in new[]{"Before","After","Split"}){
+            ((Button)view.FindName(name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if(divider.Value!=(name=="Before"?1:name=="After"?0:.5))throw new Exception("comparison mode");
+        }
+        divider.Value=.25;
+        keep.IsChecked=true;
+        if(right.Source==patch||right.Clip.Bounds.Left!=w/4)throw new Exception("compare composite");
+        ((Button)view.FindName("Save")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var pixels=RepairPixels(Load(Path.Combine(project,"result.png")));
+        if(project==prior||current.Accepted||current.Repair==null||!current.Prompt.Contains("3枚目")||face==null||layoutImage==null||
+           !old.SequenceEqual(RepairPixels(Load(Path.Combine(prior,"result.png"))))||pixels[(50*w+75)*4+3]!=0)
+            throw new Exception("repair commit");
+        byte[] values=new byte[w*h];mask.CopyPixels(values,w,0);
+        for(int i=0;i<pixels.Length;i++)if(values[i/4]==0&&pixels[i]!=old[i])throw new Exception("outside repair");
+        Menu("Mode").SelectedIndex=1;
+        var repeat=new RepairDialog(this,project,current);
+        var manual=repeat.dialog;
+        manual.Show();manual.UpdateLayout();
+        var consent=(CheckBox)manual.FindName("Consent");
+        consent.IsChecked=true;
+        if(!((Button)manual.FindName("Paste")).IsVisible||((Button)manual.FindName("Generate")).IsVisible)
+            throw new Exception("manual repair");
+        ((ComboBox)manual.FindName("Kind")).SelectedIndex=4;
+        if(consent.IsChecked==true||((Button)manual.FindName("Reference")).IsEnabled)
+            throw new Exception("reference consent");
+        consent.IsChecked=true;
+        var firstRepair=project;
+        repeat.Review(patch,mask);
+        ((Button)manual.FindName("Save")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(project==firstRepair||current.Accepted||!RepairPixels(patch).SequenceEqual(RepairPixels(Load(Path.Combine(project,"result.png")))))
+            throw new Exception("full repair output");
+        Menu("Mode").SelectedIndex=0;
     }
 #endif
 }

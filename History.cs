@@ -9,14 +9,14 @@ using System.Windows.Media.Imaging;
 class Entry {
     public string Tags,Avatar,Style,Ratio,Prompt,Extra,Engine,Date;
     public bool Accepted,BridgeSheet,StrictLayoutFace;
-    public string Pose,Purpose;
+    public string Pose,Purpose,Repair;
     public bool Transparent;
     public Dictionary<string,string> Shot;
     public TokenCount Usage;
     public string Consumption {get{return Engine=="ChatGPT / 手動"?"手動・使用量取得不可":Usage==null?"記録なし":Usage.ToString();}}
     public string Face,FaceScope,Layout;
     public string Source="source.png",Result="result.png";
-    public string Heading {get{return (Accepted?"★  ":"")+(String.IsNullOrWhiteSpace(Avatar)?"名前なし":Avatar)+"    "+Date;}}
+    public string Heading {get{return (Accepted?"★  ":"")+(String.IsNullOrWhiteSpace(Avatar)?"名前なし":Avatar)+"    "+Date+(Repair==null?"":"　部分修正・"+Repair);}}
     public string Summary {get{return String.Join("   /   ",new[]{Purpose??"アバターサムネイル",Style,Pose,Ratio,Transparent&&Style!="透過"?"透過":null}.Where(s=>!String.IsNullOrEmpty(s)));}}
     public string Keywords {get{return Tags??"";}}
     public override string ToString(){return (Accepted?"★ ":"　 ")+Date+"    "+Avatar+"    "+Style+"    "+Ratio+"    "+(Purpose??"アバターサムネイル")+(Transparent&&Style!="透過"?"（透過指定）":"")+"    "+(Pose??"未指定")+"    "+Consumption;}
@@ -121,6 +121,13 @@ partial class Studio {
             openHistoryPath((string)target.Tag);
         });
         menu.Items.Add(browse);
+        var repair=new MenuItem{Header="部分修正…"};
+        menu.Opened+=(o,e)=>repair.IsEnabled=job==null;
+        repair.Click+=(o,e)=>Safe(()=>{
+            var target=menu.PlacementTarget as ListBoxItem;
+            if(target!=null)OpenRepair((string)target.Tag,(Entry)target.Content);
+        });
+        menu.Items.Add(repair);
         foreach(string d in Directory.GetDirectories(Projects).OrderByDescending(Directory.GetCreationTimeUtc)){
             Guid projectId;
             if(!Guid.TryParseExact(Path.GetFileName(d),"N",out projectId)||(File.GetAttributes(d)&FileAttributes.ReparsePoint)!=0)continue;
@@ -171,8 +178,10 @@ partial class Studio {
         if(job!=null)return;
         var item=C<ListBox>("List").SelectedItem as ListBoxItem;if(item==null)return;
         string dir=(string)item.Tag;
+        RestoreRecord(dir,(Entry)item.Content);
+    }
+    void RestoreRecord(string dir,Entry saved){
         var img=Load(Path.Combine(dir,"result.png"));
-        var saved=(Entry)item.Content;
         var restoredLayout=saved.Layout=="layout.png"?Load(Path.Combine(dir,"layout.png")):null;
         var restoredFace=saved.Face=="face.png"?Load(Path.Combine(dir,"face.png")):null;
         Check("LockFace").IsChecked=false;

@@ -34,7 +34,7 @@ partial class Studio {
         window.Closed+=(o,e)=>inboxTimer.Stop();
     }
     void ReceiveUnity(string inbox){
-        if(receiving||job!=null||!window.IsEnabled||!Directory.Exists(inbox))return;
+        if(receiving||repairing||job!=null||!window.IsEnabled||!Directory.Exists(inbox))return;
         string file=Directory.EnumerateFiles(inbox,"*.pending").OrderBy(File.GetCreationTimeUtc).FirstOrDefault();
         if(file==null)return;
         receiving=true;

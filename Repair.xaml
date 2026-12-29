@@ -1,0 +1,67 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="部分修正  ·  Avatar Thumbnail Studio" Background="#101218" Foreground="#EFF1F8" Width="1060" Height="780" MinWidth="740" MinHeight="540" FontFamily="Yu Gothic UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<DockPanel Margin="18">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+<Button Name="Compare" DockPanel.Dock="Right">元画像を見る</Button>
+<TextBlock Name="Heading" FontSize="19" FontWeight="SemiBold">部分修正　/　範囲を塗る</TextBlock>
+</DockPanel>
+<Border DockPanel.Dock="Bottom" Background="#1B202C" Padding="12" Margin="0,12,0,0" CornerRadius="7">
+<TextBlock Name="Message" TextWrapping="Wrap" Foreground="#A8EAD9">切り抜き前の画像です。修正したい部分を少し広めに塗ってください。</TextBlock></Border>
+<ScrollViewer DockPanel.Dock="Right" Width="306" VerticalScrollBarVisibility="Auto" Margin="16,0,0,0">
+<StackPanel Margin="0,0,8,0">
+<StackPanel Name="Tools">
+<TextBlock Style="{DynamicResource Title}">01　修正範囲</TextBlock>
+<UniformGrid Rows="1" Margin="0,10">
+<Button Name="Brush" Margin="0,0,4,0">ブラシ</Button><Button Name="Erase">消しゴム</Button>
+</UniformGrid>
+<DockPanel><TextBlock Name="SizeLabel" Width="72"/><Slider Name="Size" Minimum="4" Maximum="220" Value="54" Foreground="White"/></DockPanel>
+<UniformGrid Rows="1" Margin="0,10,0,20"><Button Name="Undo" Margin="0,0,4,0">戻す</Button><Button Name="Clear">全消去</Button></UniformGrid>
+<TextBlock Style="{DynamicResource Title}">02　修正内容</TextBlock>
+<ComboBox Name="Kind" Margin="0,10,0,6"/>
+<TextBlock Margin="0,4,0,5">追加指示（任意）</TextBlock>
+<TextBox Name="Extra" Height="76" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" ToolTip="追加指示（自由入力の場合は必須）"/>
+<TextBlock Name="Files" TextWrapping="Wrap" Foreground="#ABC5E9" Margin="0,10"/>
+<CheckBox Name="Consent" Foreground="White" Margin="0,0,0,10"><TextBlock TextWrapping="Wrap" Width="242">画像の利用条件を確認し、OpenAI への送信に同意します</TextBlock></CheckBox>
+<StackPanel Name="Automatic">
+<Button Name="Generate" Style="{DynamicResource Accent}">修正を実行</Button>
+<TextBlock TextWrapping="Wrap" Margin="0,8" Foreground="#A7B0C5">Codex の画像生成枠を使用します。</TextBlock>
+</StackPanel>
+<StackPanel Name="Manual">
+<TextBlock TextWrapping="Wrap">順番にコピーして ChatGPT に貼り付け、完成した画像を取り込んでください。</TextBlock>
+<UniformGrid Columns="2" Margin="0,8"><Button Name="Prompt">指示文</Button><Button Name="Original">① 元画像</Button><Button Name="Mask">② マスク</Button><Button Name="Reference">③ 参考画像</Button></UniformGrid>
+<Button Name="Paste" Style="{DynamicResource Accent}">修正画像を貼り付け</Button>
+<Button Name="Pick" Margin="0,6">ファイルから取り込み</Button>
+</StackPanel>
+</StackPanel>
+<Button Name="Stop" Visibility="Collapsed">生成を停止</Button>
+<StackPanel Name="Review" Visibility="Collapsed">
+<TextBlock Style="{DynamicResource Title}">03　仕上がりの確認</TextBlock>
+<TextBlock Margin="0,12,0,12" TextWrapping="Wrap">画像の上を左右にドラッグして、輪郭や色の違いを確認できます。</TextBlock>
+<UniformGrid Rows="1" Margin="0,0,0,18">
+<Button Name="Before" Padding="4,9">元画像</Button>
+<Button Name="Split" Padding="4,9" Margin="4,0">左右比較</Button>
+<Button Name="After" Padding="4,9">修正後</Button>
+</UniformGrid>
+<CheckBox Name="KeepOutside" Foreground="White">修正範囲外を元画像に戻す</CheckBox>
+<TextBlock Name="SaveInfo" Foreground="#ABC5E9" Margin="0,10,0,18" TextWrapping="Wrap"/>
+<Button Name="Save" Style="{DynamicResource Accent}">新しい履歴に保存</Button>
+<Button Name="Again" Margin="0,8">範囲と指示に戻る</Button>
+</StackPanel>
+<Button Name="Close" Background="Transparent" Margin="0,10">閉じる</Button>
+</StackPanel></ScrollViewer>
+<DockPanel>
+<DockPanel Name="Scrub" DockPanel.Dock="Bottom" Margin="0,10,0,0" Visibility="Collapsed">
+<TextBlock DockPanel.Dock="Left">左：元画像</TextBlock>
+<TextBlock DockPanel.Dock="Right" Foreground="#72E6C6">右：修正後</TextBlock>
+<Slider Name="Divider" Margin="14,0" Minimum="0" Maximum="1" Value=".5" SmallChange=".01" LargeChange=".1" IsMoveToPointEnabled="True" AutomationProperties.Name="比較の境界"/>
+</DockPanel>
+<Border Background="#242935" Padding="6" CornerRadius="8">
+<Viewbox Stretch="Uniform"><Grid Name="Surface" ClipToBounds="True">
+<Image Name="LeftPhoto" Stretch="Fill" Visibility="Collapsed"/>
+<Image Name="Photo" Stretch="Fill"/>
+<InkCanvas Name="Paint" Background="Transparent" Opacity=".54" ClipToBounds="True"/>
+<Canvas Name="DragArea" Background="Transparent" Cursor="SizeWE" Visibility="Collapsed">
+<Border Name="Rule" Background="#72E6C6" BorderBrush="#AA101218" BorderThickness="1,0"/>
+</Canvas>
+</Grid></Viewbox></Border>
+</DockPanel>
+</DockPanel></Window>
