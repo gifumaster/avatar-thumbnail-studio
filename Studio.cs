@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.11.3.0")]
-[assembly: AssemblyFileVersion("3.11.3.0")]
+[assembly: AssemblyVersion("3.11.4.0")]
+[assembly: AssemblyFileVersion("3.11.4.0")]
 
 
 partial class Studio {
@@ -45,6 +45,19 @@ partial class Studio {
         Box("Log").AppendText(DateTime.Now.ToString("T")+"  "+s+Environment.NewLine);
         Box("Log").ScrollToEnd();
     }
+    Window logWindow;
+    void ShowLog(){
+        if(logWindow!=null){logWindow.Activate();return;}
+        var log=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,AcceptsReturn=true,Margin=new Thickness(12),
+            Background=window.Background,Foreground=window.Foreground};
+        log.SetBinding(TextBox.TextProperty,new System.Windows.Data.Binding("Text"){Source=Box("Log"),Mode=System.Windows.Data.BindingMode.OneWay});
+        logWindow=new Window{Owner=window,Title="生成ログ（今回の起動中）",Content=log,
+            Width=680,Height=420,WindowStartupLocation=WindowStartupLocation.CenterOwner,
+            Background=window.Background,Foreground=window.Foreground};
+        logWindow.Closed+=(o,e)=>logWindow=null;
+        logWindow.Show();
+    }
     void Show(string panel){
         foreach(string n in new[]{"Editor","Prefs","Records","ReferenceLibrary","Sketch"})C<FrameworkElement>(n).Visibility=n==panel?Visibility.Visible:Visibility.Collapsed;
         Refresh();
@@ -53,11 +66,22 @@ partial class Studio {
         bool idle=job==null,edit=C<Grid>("Editor").Visibility==Visibility.Visible;
         Btn("RefreshQuota").IsEnabled=idle&&!readingQuota&&edit;
         C<TextBlock>("Usage").Text=current==null?"この画像の使用量　—":"この画像　"+current.Consumption;
-        C<Grid>("Editor").IsEnabled=idle;
+        // Keep the editor and its scroll viewers readable; lock only state-changing controls.
+        foreach(string name in new[]{"Pick","OpenFaces","OpenLayouts","Scope","TagActions","EditTags",
+            "Consent","Purpose","StyleList","Ratio","Expression","Gaze","Proportion","StrictLayoutFace",
+            "Position"})
+            C<Control>(name).IsEnabled=idle;
+        Box("Extra").IsReadOnly=Box("OutfitTags").IsReadOnly=!idle;
+        foreach(string area in new[]{"DropArea","FaceArea","LayoutArea"}){
+            var panel=C<FrameworkElement>(area);
+            panel.AllowDrop=idle;
+            ContextMenuService.SetIsEnabled(panel,idle);
+        }
         C<StackPanel>("Prefs").IsEnabled=idle;
         Btn("Settings").IsEnabled=idle&&edit&&!readingQuota;
         Btn("Presets").IsEnabled=idle&&edit;
-        Btn("History").IsEnabled=idle&&edit;
+        Btn("History").IsEnabled=edit||C<DockPanel>("Records").Visibility==Visibility.Visible;
+        RefreshHistoryActions();
         Btn("Cancel").IsEnabled=!idle;
         Btn("Go").IsEnabled=idle&&source!=null&&Check("Consent").IsChecked==true;
         Btn("AnalyzeTags").IsEnabled=Btn("Go").IsEnabled;
@@ -66,8 +90,8 @@ partial class Studio {
         Btn("SendTags").IsEnabled=idle&&source!=null;
         UpdateLibraryButtons();
         bool locked=face!=null&&Check("LockFace").IsChecked==true;
-        Check("LockFace").IsEnabled=face!=null;
-        Btn("ClearFace").IsEnabled=!locked;
+        Check("LockFace").IsEnabled=idle&&face!=null;
+        Btn("ClearFace").IsEnabled=idle&&!locked;
         Btn("PickFace").IsEnabled=idle&&source!=null&&!locked;
         Btn("PickFace").Content=face==null?"＋ 顔を追加":"";
         Btn("ClearFace").Visibility=face==null?Visibility.Collapsed:Visibility.Visible;
@@ -79,7 +103,7 @@ partial class Studio {
         Btn("Go").Content=result==null?"生成する":"再生成する";
         Btn("Accept").IsEnabled=Btn("UnityReturn").IsEnabled=Btn("Save").IsEnabled=idle&&edit&&result!=null;
         Btn("Accept").Content=current!=null&&current.Accepted?"★ 採用済み":"☆ 採用";
-        Check("Crop").IsEnabled=result!=null;
+        Check("Crop").IsEnabled=idle&&result!=null;
         C<StackPanel>("Hint").Visibility=source==null?Visibility.Visible:Visibility.Collapsed;
         C<TextBlock>("Empty").Visibility=result==null?Visibility.Visible:Visibility.Collapsed;
         RefreshLayoutReference();RefreshMode(idle,edit);RefreshSketch();
@@ -167,14 +191,13 @@ partial class Studio {
         C<Slider>("Position").ValueChanged+=(o,e)=>Preview();
         Menu("Ratio").SelectionChanged+=(o,e)=>Preview();
         Click("Go",Generate);Click("Cancel",()=>job.Cancel());
-        C<ListBox>("List").SelectionChanged+=(o,e)=>{
-            Btn("StarRecord").IsEnabled=Btn("Restore").IsEnabled=Btn("DeleteRecord").IsEnabled=C<ListBox>("List").SelectedItem!=null;
-        };
+        C<ListBox>("List").SelectionChanged+=(o,e)=>RefreshHistoryActions();
         Click("DeleteRecord",()=>DeleteSelected(
             q=>MessageBox.Show(window,q,"履歴の削除",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes,
             d=>Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(d,Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
                 Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin,Microsoft.VisualBasic.FileIO.UICancelOption.ThrowException)));
         Click("Settings",Prefs);Click("History",History);Click("Restore",Restore);
+        Click("ShowLog",ShowLog);
         Click("Back",()=>Show("Editor"));Click("CloseList",()=>Show("Editor"));
         Click("BrowseCli",()=>{
             var dlg=new OpenFileDialog{Title="公式 Codex CLI を選択",Filter="Codex CLI|codex.exe"};
@@ -194,6 +217,7 @@ partial class Studio {
         });
         DataObject.AddPastingHandler(Box("OutfitTags"),(sender,e)=>{
             string text=e.DataObject.GetData(DataFormats.UnicodeText) as string;
+            if(job!=null){e.CancelCommand();return;}
             if(text==null||!System.Text.RegularExpressions.Regex.IsMatch(text,@"(?im)^[ \t*`]*TAGS[ \t]*[:：]"))return;
             e.CancelCommand();
             Safe(()=>{
@@ -212,6 +236,7 @@ partial class Studio {
             actions.IsOpen=true;
         });
         editTags.Click+=(sender,e)=>Safe(()=>{
+            if(job!=null)return;
             try{ReadTags();}catch(Exception ex){Report(ex.Message);}
             System.Diagnostics.Process.Start("notepad.exe","\""+DictionaryFile()+"\"");
         });

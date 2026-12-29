@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 
 class Entry {
     public string Tags,Avatar,Style,Ratio,Prompt,Extra,Engine,Date;
-    public bool Accepted,BridgeSheet;
+    public bool Accepted,BridgeSheet,StrictLayoutFace;
     public string Pose,Purpose;
     public bool Transparent;
     public Dictionary<string,string> Shot;
@@ -29,6 +29,7 @@ partial class Studio {
         Check("Stars").Unchecked+=(o,e)=>FilterHistory();
         Click("ClearSearch",()=>{Box("Search").Clear();Check("Stars").IsChecked=false;});
         Click("StarRecord",()=>{
+            if(job!=null)return;
             var row=C<ListBox>("List").SelectedItem as ListBoxItem;
             if(row==null)return;
             string dir=(string)row.Tag;
@@ -42,6 +43,21 @@ partial class Studio {
             row.Content=null;row.Content=saved;
             FilterHistory();
         });
+    }
+    void RefreshHistoryActions(){
+        bool canEdit=job==null&&C<ListBox>("List").SelectedItem!=null;
+        Btn("StarRecord").IsEnabled=Btn("Restore").IsEnabled=Btn("DeleteRecord").IsEnabled=canEdit;
+        C<TextBlock>("HistoryReadOnly").Visibility=job!=null?Visibility.Visible:Visibility.Collapsed;
+    }
+    void OpenHistoryImage(ListBoxItem target){
+        if(target==null)return;
+        string file=Path.Combine((string)target.Tag,"result.png");
+        if(!File.Exists(file))throw new IOException("この履歴の生成画像（result.png）が見つかりません。");
+        openHistoryPath(file);
+    }
+    void OpenHistoryRow(ListBoxItem row){
+        if(job!=null){OpenHistoryImage(row);return;}
+        Restore();
     }
     void FilterHistory(){
         var list=C<ListBox>("List");
@@ -85,11 +101,7 @@ partial class Studio {
         var menu=new ContextMenu();
         var imageItem=new MenuItem{Header="生成画像を開く"};
         imageItem.Click+=(o,e)=>Safe(()=>{
-            var target=menu.PlacementTarget as ListBoxItem;
-            if(target==null)return;
-            string file=Path.Combine((string)target.Tag,"result.png");
-            if(!File.Exists(file))throw new IOException("この履歴の生成画像（result.png）が見つかりません。");
-            openHistoryPath(file);
+            OpenHistoryImage(menu.PlacementTarget as ListBoxItem);
         });
         menu.Items.Add(imageItem);
         var browse=new MenuItem{Header="保存フォルダーを開く"};
@@ -109,12 +121,12 @@ partial class Studio {
                 var row=new ListBoxItem{Content=v,Tag=d,ContextMenu=menu};
                 row.Loaded+=LoadHistoryPreview;
                 row.Unloaded+=(o,e)=>{var image=row.Template.FindName("PreviewImage",row) as Image;if(image!=null)image.Source=null;};
-                row.MouseDoubleClick+=(o,e)=>Safe(Restore);
+                row.MouseDoubleClick+=(o,e)=>Safe(()=>OpenHistoryRow(row));
                 list.Items.Add(row);
             }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
         }
         FilterHistory();
-        Show("Records");Report("ダブルクリックで履歴を開く ・ 右クリックで生成画像や保存フォルダーを開く");
+        Show("Records");if(job==null)Report("ダブルクリックで履歴を開く ・ 右クリックで生成画像や保存フォルダーを開く");
     }
     void DeleteSelected(Func<string,bool> confirm,Action<string> recycle){
         var list=C<ListBox>("List");
@@ -147,6 +159,7 @@ partial class Studio {
         Report("履歴を1件削除しました。残り "+list.Items.Count+" 件");
     }
     void Restore(){
+        if(job!=null)return;
         var item=C<ListBox>("List").SelectedItem as ListBoxItem;if(item==null)return;
         string dir=(string)item.Tag;
         var img=Load(Path.Combine(dir,"result.png"));
@@ -161,6 +174,7 @@ partial class Studio {
         Box("Avatar").Text=current.Avatar;Box("Extra").Text=current.Extra;
         Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,current.Purpose));
         RestoreShot(current.Shot);
+        Check("StrictLayoutFace").IsChecked=current.StrictLayoutFace&&restoredLayout!=null;
         RestoreBackground(current.Style,current.Transparent);
         Menu("Pose").SelectedIndex=Math.Max(0,Array.IndexOf(Battle?battlePoses:poses,current.Pose));
         Menu("Ratio").SelectedItem=current.Ratio;

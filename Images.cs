@@ -116,7 +116,10 @@ partial class Studio {
     }
     void RefreshLayoutReference(){
         bool active=layoutImage!=null;
-        Btn("PickLayout").IsEnabled=source!=null;
+        Check("StrictLayoutFace").Visibility=active?Visibility.Visible:Visibility.Collapsed;
+        bool idle=job==null;
+        Btn("PickLayout").IsEnabled=idle&&source!=null;
+        Btn("FlipLayout").IsEnabled=Btn("ClearLayout").IsEnabled=idle&&active;
         C<Image>("LayoutThumb").Source=layoutImage;
         C<Image>("LayoutThumb").Visibility=Btn("FlipLayout").Visibility=Btn("ClearLayout").Visibility=active?Visibility.Visible:Visibility.Collapsed;
         C<TextBlock>("LayoutAdd").Visibility=active?Visibility.Collapsed:Visibility.Visible;
@@ -124,7 +127,7 @@ partial class Studio {
         foreach(string key in layoutControls){
             var row=(FrameworkElement)Menu(key).Parent;
             row.Visibility=active?Visibility.Collapsed:Visibility.Visible;
-            Menu(key).IsEnabled=!active;
+            Menu(key).IsEnabled=idle&&!active;
         }
     }
     void SetSource(BitmapSource image,bool fromBridge){

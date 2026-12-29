@@ -29,7 +29,7 @@ Windows 10 / 11 x64、.NET Framework 4.8、インターネット接続、ChatGPT
 | 手動（ChatGPT） | 「指示文をコピー」を押して ChatGPT に貼り付け、メイン画像 → 顔アップ → 構図画像の順に、使用する画像を同じチャットに貼り付けて送信します。完成画像を Studio 中央にドロップします。 |
 | 自動（Codex CLI） | 「設定」で公式の `codex.exe` を指定し、ログイン後に「生成する」を押すと、画像と指示文を OpenAI に送信します。無料プランでの自動生成は未確認です。[設定手順](https://github.com/gifumaster/avatar-thumbnail-studio/blob/main/docs/guide.md#自動生成任意) |
 
-設定と履歴は既定で `%LOCALAPPDATA%\AvatarThumbnailStudio` に保存されます。生成履歴の「画像のみ」で結果を見比べ、右クリックで画像や保存フォルダーを開けます。
+設定と履歴は既定で `%LOCALAPPDATA%\AvatarThumbnailStudio` に保存されます。生成履歴の「画像のみ」で結果を見比べ、右クリックで画像や保存フォルダーを開けます。生成中も履歴の閲覧・検索、ログの確認ができます。構図画像を選んだ場合は「顔の向きを構図に忠実に合わせる」オプションを利用できます。
 
 ## Unity 連携（Windows）
 

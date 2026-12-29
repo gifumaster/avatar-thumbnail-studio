@@ -14,8 +14,8 @@
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
 <Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="Presets" DockPanel.Dock="Right" Padding="12,9" Margin="0,0,8,0">プリセット ▾</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
 <ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
-<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.11.3</Run></TextBlock></DockPanel>
-<DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
+<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.11.4</Run></TextBlock></DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><Button DockPanel.Dock="Right" Name="ShowLog" Margin="0,0,6,0" Padding="10,5" ToolTip="生成中もログを確認・コピーできます">ログ</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <DockPanel>
 <StackPanel Name="ManualTools" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
@@ -140,7 +140,7 @@
 <Button Name="FlipLayout" FontSize="12" Padding="4,3" Margin="0,4,0,0" ToolTip="構図のみを反転します。もう一度押すと元に戻ります。">↔ 左右反転</Button><TextBlock Name="LayoutNote" FontSize="12" Margin="3,4,0,0" TextWrapping="Wrap" Foreground="#AFC6D8"/>
 </StackPanel>
 </DockPanel></Border>
-<DockPanel Margin="0,0,0,6"><TextBlock Width="94">ポーズ</TextBlock><ComboBox Name="Pose"/></DockPanel>
+<CheckBox Name="StrictLayoutFace" Margin="0,0,0,7" Foreground="White" Visibility="Collapsed" ToolTip="構図画像の頭部・顎・首の角度を優先します。視線の指定は瞳の方向だけに適用します。">顔の向きを構図に忠実に合わせる</CheckBox><DockPanel Margin="0,0,0,6"><TextBlock Width="94">ポーズ</TextBlock><ComboBox Name="Pose"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">撮影範囲</TextBlock><ComboBox Name="Framing"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">画面占有率</TextBlock><ComboBox Name="Coverage" ToolTip="指定範囲の人物が画面の高さに占める割合の目安です。"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">カメラアングル</TextBlock><ComboBox Name="Angle"/></DockPanel>
@@ -226,6 +226,7 @@
 <TextBlock Margin="0,0,8,0" Foreground="#ACBDD6">検索</TextBlock>
 <TextBox Name="Search" ToolTip="アバター名、タグ、スタイル、追加指示などをスペースで絞り込み"/>
 </DockPanel>
+<TextBlock Name="HistoryReadOnly" DockPanel.Dock="Top" Margin="0,0,0,10" Foreground="#84E3CC" Visibility="Collapsed" TextWrapping="Wrap">生成中は閲覧のみ。ダブルクリックで画像を開きます。履歴の復元・採用・削除は生成完了後に操作できます。</TextBlock>
 <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
 <Button Name="CloseList" DockPanel.Dock="Right">戻る</Button>
 <Button Name="DeleteRecord" DockPanel.Dock="Right" Background="#793948" Margin="10,0" IsEnabled="False">履歴を削除</Button>

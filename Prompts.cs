@@ -158,6 +158,8 @@ partial class Studio {
         }
         return string.Join("\n",text.Split('\n').Select(line=>line.TrimEnd()).Where(line=>!skip.Contains(line.Trim()))).Trim();
     }
+    const string StrictLayoutFaceInstruction="構図画像の頭部・首・顎・鼻先の向きを厳密に維持する。顔アップは顔立ちやパーツの特徴を再現するためだけに使う。視線を指定した場合も頭部の角度は変えず、瞳の方向だけを自然に調整する。顔を見せるために正面へ振り向かせない。";
+    bool StrictLayoutFace {get{return layoutImage!=null&&Check("StrictLayoutFace").IsChecked==true;}}
     string Compose(string style,string ratio,string extra,int index){
         string[] moves=Battle?battleMoves:directions;
         if(index<0||index>=moves.Length)index=0;
@@ -181,11 +183,12 @@ partial class Studio {
             style=="白背景＋シルエット影"?"\n背景は不透明な純白（#FFFFFF）。完成した人物の髪・衣装・小物を含む輪郭をそのまま薄いグレー（#D9D9D9）一色で塗ったシルエット影を背面に重ね、右下に画面短辺の約2%だけ平行移動。人物と同じ大きさ・形・角度で、はみ出す部分だけ見せる。ぼかし、内部の線や模様、床の影、白い縁取りは不要。構図と人数は維持する。":
             style=="白背景＋足元の影"?"\n背景は不透明な純白（#FFFFFF）。背景に描くのは人物の接地部分に沿う薄いグレーの柔らかい短い影だけ。床と壁の境界線、模様、小物、反射、グラデーションは不要。空中ポーズでは真下に淡い影を置く。地面が画角外なら影を省き、構図を変えない。":
             "\n背景・世界観："+(style=="AIにおまかせ"?"衣装の特徴と配色に合わせる":style))+
+            (StrictLayoutFace?"\n顔の向き（構図優先）："+StrictLayoutFaceInstruction:"")+
             (string.IsNullOrWhiteSpace(extra)?"":"\n追加："+extra);
     }
     Entry CaptureEntry(TagGroup[] groups=null){
         string style=Menu("StyleList").Text,ratio=Menu("Ratio").Text,extra=Box("Extra").Text;
         string prompt=Compose(style,ratio,extra,Menu("Pose").SelectedIndex)+TagPrompt(groups??ReadTags());
-        return new Entry{Layout=layoutImage==null?null:"layout.png",BridgeSheet=bridgeSheet,FaceScope=face==null?null:scopes[Scope],Purpose=Menu("Purpose").Text,Transparent=IsTransparent,Shot=SelectedShot(),Face=face==null?null:"face.png",Pose=Menu("Pose").Text,Avatar=Box("Avatar").Text,Style=style,Ratio=ratio,Extra=extra,Prompt=prompt,Engine=Manual?"ChatGPT / 手動":"Codex CLI / image_generation"};
+        return new Entry{StrictLayoutFace=StrictLayoutFace,Layout=layoutImage==null?null:"layout.png",BridgeSheet=bridgeSheet,FaceScope=face==null?null:scopes[Scope],Purpose=Menu("Purpose").Text,Transparent=IsTransparent,Shot=SelectedShot(),Face=face==null?null:"face.png",Pose=Menu("Pose").Text,Avatar=Box("Avatar").Text,Style=style,Ratio=ratio,Extra=extra,Prompt=prompt,Engine=Manual?"ChatGPT / 手動":"Codex CLI / image_generation"};
     }
 }

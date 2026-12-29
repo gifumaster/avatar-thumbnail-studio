@@ -179,6 +179,16 @@ partial class Studio {
         if(Compose("","4:3","",0).Contains("2枚目"))throw new Exception("single");
         Check("Consent").IsChecked=true;SetLayoutReference(args[2]);
         string layoutPrompt=CaptureEntry().Prompt;
+        if(Check("StrictLayoutFace").Visibility!=Visibility.Visible||Check("StrictLayoutFace").IsChecked==true||
+            layoutPrompt.Contains(StrictLayoutFaceInstruction))throw new Exception("strict face default");
+        Check("StrictLayoutFace").IsChecked=true;
+        var strictEntry=CaptureEntry();
+        if(!strictEntry.StrictLayoutFace||!strictEntry.Prompt.Contains(StrictLayoutFaceInstruction))throw new Exception("strict layout face prompt");
+        var strictPreset=json.Deserialize<Preferences>(json.Serialize(Snapshot("Strict face")));
+        Check("StrictLayoutFace").IsChecked=false;ApplyPreferences(strictPreset);
+        if(!StrictLayoutFace)throw new Exception("strict layout face preset restore");
+        Check("StrictLayoutFace").IsChecked=false;
+        if(CaptureEntry().Prompt!=layoutPrompt)throw new Exception("strict layout face off");
         if(Check("Consent").IsChecked==true||Menu("Pose").IsEnabled||!layoutPrompt.Contains("2枚目は構図専用")||
             !layoutPrompt.Contains("同一人物を左右")||!layoutPrompt.Contains("不敵な笑み")||
             layoutPrompt.Contains("一人のキャラクター")||layoutPrompt.Contains("参照画像は1枚")||
@@ -186,6 +196,9 @@ partial class Studio {
             layoutPrompt.Contains("撮影範囲："))throw new Exception("layout reference");
         SetLayoutReference(null);
         if(!Menu("Pose").IsEnabled||!CaptureEntry().Prompt.Contains("98%"))throw new Exception("restore controls");
+        Check("StrictLayoutFace").IsChecked=true;
+        if(Check("StrictLayoutFace").Visibility!=Visibility.Collapsed||CaptureEntry().StrictLayoutFace||CaptureEntry().Prompt.Contains(StrictLayoutFaceInstruction))throw new Exception("strict without layout");
+        Check("StrictLayoutFace").IsChecked=false;
         SetLayoutReference(args[2]);Open(args[1]);
         if(layoutImage!=null)throw new Exception("layout leaked to new avatar");
         Check("Consent").IsChecked=true;SetFace(args[2]);
@@ -256,6 +269,48 @@ partial class Studio {
         Save(source,Path.Combine(project,"source.png")); Save(result,Path.Combine(project,"result.png"));Save(originalFace,Path.Combine(project,"face.png"));
         Write(Path.Combine(project,"metadata.json"),new Entry{FaceScope=scopes[2],Purpose=purposes[1],Transparent=true,Shot=savedShot,Face="face.png",Style="カスタム",Ratio="4:3",Accepted=true,Usage=ev.Usage,Pose=battlePoses[3]});
         RestoreShot(null);Menu("Purpose").SelectedIndex=0;
+        // A simulated long operation must allow browsing without replacing the current work.
+        Show("Editor");
+        var busyReady=new TaskCompletionSource<bool>();
+        var busySource=source;var busyResult=result;var busyProject=project;var busyCurrent=current;
+        var originalMetadata=File.ReadAllText(Path.Combine(project,"metadata.json"));
+        Run(async ct=>{await busyReady.Task;});
+        if(!Btn("History").IsEnabled||!Btn("ViewMain").IsEnabled||!Btn("ShowLog").IsEnabled||
+            Btn("Pick").IsEnabled||Btn("PickLayout").IsEnabled||Menu("Purpose").IsEnabled||Menu("Pose").IsEnabled||
+            Menu("Mode").IsEnabled||Btn("Go").IsEnabled||Btn("UnityReturn").IsEnabled||Check("Consent").IsEnabled||
+            !Box("Extra").IsReadOnly||!Box("OutfitTags").IsReadOnly||C<Grid>("DropArea").AllowDrop)
+            throw new Exception("busy editor controls");
+        ShowLog();Report("busy test log");window.UpdateLayout();
+        if(logWindow==null||!(logWindow.Content is TextBox)||!((TextBox)logWindow.Content).IsReadOnly||
+            !((TextBox)logWindow.Content).Text.Contains("busy test log"))throw new Exception("busy log");
+        logWindow.Close();
+        Btn("History").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var busyRows=C<ListBox>("List");busyRows.SelectedIndex=0;
+        if(!busyRows.IsEnabled||!Box("Search").IsEnabled||!Btn("CloseList").IsEnabled||!Check("Gallery").IsEnabled||
+            Btn("Restore").IsEnabled||Btn("StarRecord").IsEnabled||Btn("DeleteRecord").IsEnabled||
+            C<TextBlock>("HistoryReadOnly").Visibility!=Visibility.Visible)throw new Exception("busy history controls");
+        var beforeOpen=openHistoryPath;string busyViewed=null;openHistoryPath=path=>busyViewed=path;
+        var busyRow=(ListBoxItem)busyRows.SelectedItem;
+        OpenHistoryRow(busyRow);
+        if(busyViewed!=Path.Combine((string)busyRow.Tag,"result.png"))throw new Exception("busy history image");
+        openHistoryPath=beforeOpen;
+        Restore();Btn("StarRecord").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        DeleteSelected(q=>{throw new Exception("busy delete confirmation");},d=>{throw new Exception("busy delete");});
+        if(source!=busySource||result!=busyResult||project!=busyProject||current!=busyCurrent||
+            File.ReadAllText(Path.Combine(project,"metadata.json"))!=originalMetadata)throw new Exception("busy history changed work");
+        Box("Search").Text="no-such-avatar";
+        if(busyRows.Items.Count!=0)throw new Exception("busy history search");
+        Box("Search").Clear();busyRows.SelectedIndex=0;
+        Btn("CloseList").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(!C<Grid>("Editor").IsVisible||Btn("Go").IsEnabled)throw new Exception("busy history return");
+        Btn("History").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));busyRows.SelectedIndex=0;
+        busyReady.SetResult(true);
+        var busyWait=new System.Windows.Threading.DispatcherFrame();
+        var busyPoll=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(50)};
+        busyPoll.Tick+=(o,e)=>{if(job==null){busyPoll.Stop();busyWait.Continue=false;}};
+        busyPoll.Start();System.Windows.Threading.Dispatcher.PushFrame(busyWait);
+        if(!Btn("Restore").IsEnabled||!Btn("StarRecord").IsEnabled||!Btn("DeleteRecord").IsEnabled||
+            C<TextBlock>("HistoryReadOnly").Visibility!=Visibility.Collapsed)throw new Exception("busy history unlock");
         History();
         var rows=C<ListBox>("List");
         Box("Search").Text="no-such-avatar";
