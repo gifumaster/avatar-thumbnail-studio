@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.11.2.0")]
-[assembly: AssemblyFileVersion("3.11.2.0")]
+[assembly: AssemblyVersion("3.11.3.0")]
+[assembly: AssemblyFileVersion("3.11.3.0")]
 
 
 partial class Studio {
