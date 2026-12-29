@@ -397,8 +397,9 @@ partial class Studio {
         File.Copy(args[2],Path.Combine(PresetImages,"sample.png"));
         Btn("ReloadLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if(samples.Items.Count!=countBefore+1)throw new Exception("reload layout");
+        var expectedPreset=Load(SelectedReference.FilePath);
         Btn("UseReference").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if(layoutImage==null||layoutImage.PixelWidth<1000||face!=keptFace)throw new Exception("preset apply");
+        if(layoutImage==null||layoutImage.PixelWidth!=expectedPreset.PixelWidth||layoutImage.PixelHeight!=expectedPreset.PixelHeight||face!=keptFace)throw new Exception("preset apply");
         OpenLibrary(true);
         Btn("PersonalLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if(!layoutLibrary||SelectedReference!=null||!Btn("SaveReference").IsEnabled)throw new Exception("layout library isolation");

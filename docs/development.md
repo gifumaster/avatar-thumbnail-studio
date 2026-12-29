@@ -28,6 +28,6 @@ icon.ps1 はアイコンの再作成用です。通常のビルドにネット�
 
 ## 配布とテスト
 
-`package-vpm.ps1` は dist に Bridge の ZIP と SHA-256 付き index.json を生成します。GitHub Actions は v3.10.2 形式のタグで Windows 版とこれらを同じリリースに添付します。一覧は最新版のみです。VPM に移行する際は Assets/AvatarThumbnailStudio の旧インポート分を先に取り外してください。
+`package-vpm.ps1` は dist に Bridge の ZIP と SHA-256 付き index.json を生成します。GitHub Actions は v3.11.0 形式のタグで Windows 版とこれらを同じリリースに添付します。一覧は最新版のみです。VPM に移行する際は Assets/AvatarThumbnailStudio の旧インポート分を先に取り外してください。
 
 `test.ps1` は Studio の入出力を確認します。Unity 側は空の検証専用プロジェクトに SDK 3.10.6、NDMF 1.15.4 と Bridge を導入し、tests/BridgeProbe.cs を Assets/Editor にコピーして Unity の `-batchmode -quit -executeMethod BridgeProbe.Run` で確認できます。プロジェクト直下に source.png と face.png を書き出します。SDK のテストは実際の Builder クラスと画像 UI にテストデータを設定して行い、ログイン・アップロードは行いません。

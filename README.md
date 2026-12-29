@@ -1,6 +1,6 @@
 # Avatar Thumbnail Studio
 
-VRChat アバターの二面図・三面図から、ChatGPT でサムネイルや立ち絵を作る Windows アプリです。53種類の構図からポーズを選べます。Unity 連携を使えば、アバターの撮影から VRChat SDK への画像設定まで進められます。
+VRChat アバターの二面図・三面図から、ChatGPT でサムネイルや立ち絵を作る Windows アプリです。54種類の構図からポーズを選べます。Unity 連携を使えば、アバターの撮影から VRChat SDK への画像設定まで進められます。
 
 **[Windows 版をダウンロード](https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest)** · [紹介サイト](https://gifumaster.github.io/avatar-thumbnail-studio/) · [操作ガイド](https://github.com/gifumaster/avatar-thumbnail-studio/blob/main/docs/guide.md)
 
@@ -45,6 +45,8 @@ Unity から撮影する場合は、手順2の代わりに **Avatar Thumbnail St
 3. 生成結果を確認して「Unity に送る」を押します。VRChat SDK の Builder で同じアバターを選び、Bridge の「VRCSDK に反映」を押します。
 
 本アプリは個人開発の非公式ツールです。VRChat への自動アップロードは行いません。SDK で内容を確認してから保存・アップロードしてください。
+
+[Avatar Changer](https://github.com/gifumaster/vrc_avatar_changer3/releases/latest) 0.1.25 以降と Bridge 3.11.0 以降を使うと、Studio を閉じていても SDK でのアップロードや保存後に該当アバターの情報とサムネイルが更新されます。通知にはアバター ID と作者 ID を含み、同じ PC のユーザーフォルダーに保存されます。
 
 ## 詳しく見る
 
