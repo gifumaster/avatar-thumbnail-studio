@@ -6,7 +6,7 @@
 <title>Avatar Thumbnail Studio | VRChat アバターのサムネイル作成</title>
 <meta name="description" content="Unity 連携と構図プリセットで、三面図もポーズも準備不要。アバターの正面・側面・背面と顔アップを自動撮影し、ChatGPT や Codex CLI で VRChat 用のサムネイルを生成できます。">
 <link rel="icon" href="Studio.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header><a class="brand" href="./"><img src="Studio.png" width="38" height="38" alt="">Avatar Thumbnail Studio</a>
@@ -16,8 +16,8 @@
 <div><strong>WINDOWS 10 / 11 ・ x64</strong>
 <h1>Unity から、手軽に<br><span>サムネイル生成。</span></h1>
 <p><b>三面図も、ポーズも自分で用意する必要はありません。</b><br>Unity 連携ツール「Bridge」がアバターを自動撮影。構図プリセットから好きなポーズを選んで、VRChat 用のサムネイルを作れます。</p>
-<a class="button" href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/download/v3.11.7/AvatarThumbnailStudio-v3.11.7-win-x64.zip">↓　Windows 版をダウンロード</a>
-<small>v3.11.7　·　ZIP 形式　·　<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest">最新版を確認 ↗</a></small><a class="requirements-link" href="#start">Unity 連携の始め方 ↓</a>　<a class="requirements-link" href="#requirements">ChatGPT・Codex の利用条件を確認 ↓</a></div>
+<a class="button" href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/download/v3.12.0/AvatarThumbnailStudio-v3.12.0-win-x64.zip">↓　Windows 版をダウンロード</a>
+<small>v3.12.0　·　ZIP 形式　·　<a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest">最新版を確認 ↗</a></small><a class="requirements-link" href="#start">Unity 連携の始め方 ↓</a>　<a class="requirements-link" href="#requirements">ChatGPT・Codex の利用条件を確認 ↓</a></div>
 <figure><a href="history.png?v=5"><img src="history.png?v=5" alt="三面図と顔アップから生成したカメラに手を振る俯瞰構図のサムネイル。操作画面を拡大"></a><figcaption>Unity で撮影した三面図と顔アップ（左）から生成した、俯瞰アングルの自撮り風サムネイル（中央）</figcaption></figure>
 </section></div>
 <section id="start"><strong>UNITY BRIDGE</strong><h2>Unity からサムネイルを作るには</h2>
@@ -35,6 +35,7 @@
 <div class="poses"><img src="01.png" alt="手を伸ばして誘う"><img src="02.png" alt="肩越しの振り向き"><img src="03.png" alt="しゃがみ込み"></div></article>
 <article><h3>顔立ちや髪型を指定する</h3><p>顔アップを追加して、顔だけを参照するか、髪型まで含めるかを選べます。よく使う顔はライブラリに保存できます。</p></article>
 <article><h3>撮影範囲を自動で調整</h3><p>Bridge がアバターの輪郭に合わせて撮影範囲を自動調整。プレビューで写り方を確認し、撮り直さずに Studio で使えます。</p></article>
+<article><h3>気になる部分をブラシで修正</h3><p>手や衣装など、直したい部分を塗って修正を依頼できます。境界線を左右に動かして元画像と見比べ、仕上がりを新しい履歴に保存。範囲外の変化が気になるときは、塗った部分だけを合成できます。</p></article>
 </div></section>
 <div class="tint"><section id="requirements">
 <strong>REQUIREMENTS</strong>
@@ -60,9 +61,9 @@
 </section>
 
 </div><section id="news"><strong>RELEASES</strong><h2>更新履歴</h2>
-<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.11.7">v3.11.x</a><span>構図プリセットを増やし、顔の向きを構図に合わせる設定を追加。生成結果や履歴から画像をコピーでき、生成中も履歴を検索できます。Bridge はアバターやサムネイルの更新を <a href="https://gifumaster.github.io/vrc_avatar_changer3/">Avatar Changer</a> に通知します。</span></p>
+<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.12.0">v3.12.x</a>手動・自動生成の両方で部分修正に対応しました。生成結果や履歴から修正し、元画像と比較して保存できます。</p>
+<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.11.8">v3.11.x</a><span>構図プリセットを増やし、顔の向きを構図に合わせる設定を追加。生成結果や履歴から画像をコピーでき、生成中も履歴を検索できます。Bridge はアバターやサムネイルの更新を <a href="https://gifumaster.github.io/vrc_avatar_changer3/">Avatar Changer</a> に通知します。</span></p>
 <p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.10.2">v3.10.x</a>参考画像から構図用のデッサンを作成できるようになりました。生成履歴に画像だけを並べる表示を追加しました。</p>
-<p><a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases/tag/v3.9.0">v3.9.x</a>男性向けの構図を12種類追加し、構図の絞り込みに対応。履歴から生成画像を直接開けるようになりました。</p>
 <a href="https://github.com/gifumaster/avatar-thumbnail-studio/releases">すべてのリリース ↗</a></section>
 <div class="tint">
 <section id="ai-usage">
@@ -77,6 +78,7 @@
 <p>Studio の規約確認欄は、ご自身で利用条件を確認した後にチェックしてください。素材ごとの利用条件は自動判定されません。画像の隅にユーザー名や非公開の情報が写り込んでいないか、追加指示に個人情報が含まれていないかもご確認ください。</p>
 <h3>画像が送信されるタイミング</h3>
 <p>手動生成では、コピーしただけで OpenAI に送信されることはありません。ChatGPT に貼り付ける前に内容をご確認ください。自動生成では、生成を実行すると Codex CLI が参照画像と指示文を送信します。</p>
+<p>部分修正では、切り抜き前の生成画像全体と修正範囲を示すマスク、指示文を使います。修正内容によっては、顔アップや元の参照画像も送信します。比較と合成は PC 内で行います。</p>
 <p><b>自動モードの「タグ再判定」でもメイン画像とタグ辞書を OpenAI に送信し、Codex の利用枠を消費します。</b>このとき、顔アップ・構図画像・生成結果は添付しません。</p>
 <h3>モデルの学習に使われたくない場合</h3>
 <p>個人用アカウントでは、送信した内容がモデルの改善に使われる場合があります。ChatGPT または Codex CLI で使うアカウントで、送信前に Web 版 ChatGPT の<b>「設定」→「データ コントロール」→「すべてのユーザー向けにモデルを改善する」</b>をオフにしてください。Studio はこの設定を自動で変更しません。</p>
