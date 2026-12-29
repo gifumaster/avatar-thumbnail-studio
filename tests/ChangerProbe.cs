@@ -41,6 +41,21 @@ public static class ChangerProbe {
         Require(Directory.GetFiles(dir).Length==3,"upload");
         Call("Detach");
         Require(b.GetType().GetField("OnSdkUploadSuccess",f).GetValue(b)==null,"detach");
+        var nested=Directory.CreateDirectory(Path.Combine(dir,"nested")).FullName;
+        var keep=new[]{Path.Combine(dir,"other.json"),Path.ChangeExtension(files[0],"tmp"),
+            Path.Combine(nested,Path.GetFileName(files[0])),Path.Combine(dir,Guid.NewGuid().ToString("N")+".json")};
+        foreach(var path in keep)File.WriteAllText(path,json);
+        File.WriteAllText(keep[3],"{}");
+        Call("CleanInbox",Path.Combine(dir,"missing"));
+        using(File.Open(files[0],FileMode.Open,FileAccess.Read,FileShare.None)){
+            Call("CleanAtStartup");
+            Require(Directory.GetFiles(dir).Length==4,"locked file and unrelated files");
+        }
+        Call("CleanAtStartup");
+        Require(File.Exists(files[0]),"reload must not clean again");
+        Call("CleanInbox",dir);
+        Require(!File.Exists(files[0]),"pending notice");
+        foreach(var path in keep)Require(File.Exists(path),"preserve "+path);
         Debug.Log("CHANGER PASS "+dir);
     }
 }

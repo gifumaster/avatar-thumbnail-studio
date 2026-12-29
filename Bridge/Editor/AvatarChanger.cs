@@ -13,6 +13,7 @@ public sealed partial class StudioBridge {
         if(Application.isBatchMode)return;
         EditorApplication.update+=ChangerWatcher.Tick;
         AssemblyReloadEvents.beforeAssemblyReload+=ChangerWatcher.Detach;
+        ChangerWatcher.CleanAtStartup();
     }
 
     static class ChangerWatcher {
@@ -122,6 +123,37 @@ public sealed partial class StudioBridge {
         }
         static string inbox=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "AvatarThumbnailStudio","AvatarChanger","Inbox");
+        internal static void CleanAtStartup() {
+            const string key="Gifumaster.StudioBridge.ChangerCleaned";
+            try {
+                // InitializeOnLoadMethod also runs on script reloads.
+                if(SessionState.GetBool(key,false))return;
+                SessionState.SetBool(key,true);
+                CleanInbox(inbox);
+            }catch(Exception){ /* Optional integration. */ }
+        }
+        static void CleanInbox(string dir) {
+            try {
+                if(!Directory.Exists(dir)||(File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)return;
+                foreach(var path in Directory.EnumerateFiles(dir,"*.json",SearchOption.TopDirectoryOnly)){
+                    try {
+                        var name=Path.GetFileNameWithoutExtension(path);
+                        if(Path.GetExtension(path)!=".json"||!Guid.TryParseExact(name,"N",out var guid)
+                            ||guid.ToString("N")!=name||name[12]!='4')continue;
+                        var file=new FileInfo(path);
+                        if((file.Attributes&FileAttributes.ReparsePoint)!=0||file.Length>1024)continue;
+                        var json=File.ReadAllText(path);
+                        var n=JsonUtility.FromJson<Notice>(json);
+                        // Only accept the exact compact payload emitted by Write.
+                        if(n==null||n.version!=1||n.@event!="avatar_updated"||!Valid(n.avatarId,"avtr_")
+                            ||!Valid(n.authorId,"usr_")||!DateTime.TryParseExact(n.createdAtUtc,"o",
+                                System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.RoundtripKind,
+                                out var created)||created.Kind!=DateTimeKind.Utc||JsonUtility.ToJson(n)!=json)continue;
+                        File.Delete(path);
+                    }catch(Exception){ /* Locked, malformed or already consumed. */ }
+                }
+            }catch(Exception){ /* Inbox may be unavailable. */ }
+        }
         static void Notify(string id,string author) {
             Write(inbox,id,author);
         }
