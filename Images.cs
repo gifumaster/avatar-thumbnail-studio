@@ -20,6 +20,23 @@ partial class Studio {
         var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(b));
         using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write))enc.Save(f);
     }
+    Action<DataObject> writeClipboard=data=>Clipboard.SetDataObject(data,true);
+    void CopyImage(BitmapSource image){
+        writeClipboard(ImageClipboardData(image));
+        Report("画像をコピーしました。");
+    }
+    static DataObject ImageClipboardData(BitmapSource image){
+
+        var data=new DataObject();
+        data.SetImage(image);
+        var png=new MemoryStream();
+        var encoder=new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        encoder.Save(png);
+        png.Position=0;
+        data.SetData("PNG",png,false);
+        return data;
+    }
     static BitmapSource ReadImageData(IDataObject data){
         if(data==null)return null;
         foreach(var format in new[]{"PNG","image/png"}){

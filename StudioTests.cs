@@ -245,6 +245,11 @@ partial class Studio {
         var b=(BitmapSource)C<Image>("Result").Source;
         Save(b,Path.Combine(Root,"test.png"));
         if(b.PixelWidth!=b.PixelHeight)throw new Exception("crop");
+        var clipboardData=ImageClipboardData(b);
+        var copiedImage=ReadImageData(clipboardData);
+        if(!clipboardData.GetDataPresent(DataFormats.Bitmap)||!clipboardData.GetDataPresent("PNG",false)||
+            copiedImage.PixelWidth!=b.PixelWidth||copiedImage.PixelHeight!=b.PixelHeight)
+            throw new Exception("copy cropped result");
         if(Check("Crop").Visibility!=Visibility.Visible||C<Slider>("Position").Visibility!=Visibility.Visible)throw new Exception("crop mismatch");
         var original=result;
         foreach(string ratio in Menu("Ratio").Items){
@@ -331,16 +336,26 @@ partial class Studio {
         openHistoryPath=folderPath=>openedDir=folderPath;
         string otherDir=Directory.CreateDirectory(Path.Combine(Root,"other history")).FullName;
         string otherFile=Path.Combine(otherDir,"result.png");
-        File.Copy(Path.Combine((string)row.Tag,"result.png"),otherFile);
+        Save(new CroppedBitmap(Load(args[2]),new Int32Rect(0,0,93,71)),otherFile);
         var other=new ListBoxItem{Tag=otherDir,ContextMenu=row.ContextMenu};
         row.ContextMenu.PlacementTarget=other;
         ((MenuItem)row.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         if(openedDir!=otherFile||rows.SelectedItem!=row)throw new Exception("history image target");
+        var previousWriter=writeClipboard;
+        BitmapSource historyCopy=null;
+        writeClipboard=data=>historyCopy=ReadImageData(data);
+        var copyAction=(MenuItem)row.ContextMenu.Items[1];
+        copyAction.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if(historyCopy==null||historyCopy.PixelWidth!=93||historyCopy.PixelHeight!=71||rows.SelectedItem!=row)throw new Exception("history copy target");
         File.Delete(otherFile);
+        historyCopy=null;
+        copyAction.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if(historyCopy!=null)throw new Exception("missing history copy");
+        writeClipboard=previousWriter;
         openedDir=null;
         ((MenuItem)row.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         if(openedDir!=null)throw new Exception("missing result");
-        ((MenuItem)row.ContextMenu.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        ((MenuItem)row.ContextMenu.Items[2]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         if(openedDir!=otherDir||rows.SelectedItem!=row)throw new Exception("history context target");
         row.ContextMenu.ClearValue(ContextMenu.PlacementTargetProperty);
         openHistoryPath=originalOpen;

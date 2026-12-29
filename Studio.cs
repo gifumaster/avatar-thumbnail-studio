@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.11.6.0")]
-[assembly: AssemblyFileVersion("3.11.6.0")]
+[assembly: AssemblyVersion("3.11.7.0")]
+[assembly: AssemblyFileVersion("3.11.7.0")]
 
 
 partial class Studio {
@@ -101,7 +101,7 @@ partial class Studio {
         C<Image>("FaceImage").Visibility=face==null?Visibility.Collapsed:Visibility.Visible;
         C<TextBlock>("FaceHint").Text=source==null?"先に二面図・三面図を選択":face==null?"ここに顔画像をドロップできます":locked?"顔の差し替え固定中":"顔を差し替え ・ 2枚を送信";
         Btn("Go").Content=result==null?"生成する":"再生成する";
-        Btn("Accept").IsEnabled=Btn("UnityReturn").IsEnabled=Btn("Save").IsEnabled=idle&&edit&&result!=null;
+        Btn("Accept").IsEnabled=Btn("UnityReturn").IsEnabled=Btn("Save").IsEnabled=Btn("CopyResult").IsEnabled=idle&&edit&&result!=null;
         Btn("Accept").Content=current!=null&&current.Accepted?"★ 採用済み":"☆ 採用";
         Check("Crop").IsEnabled=idle&&result!=null;
         C<StackPanel>("Hint").Visibility=source==null?Visibility.Visible:Visibility.Collapsed;
@@ -207,6 +207,9 @@ partial class Studio {
         Click("Apply",ApplyOptions);
         Click("Check",()=>{var v=Form();Run(async ct=>Report(await Task.Run(()=>new Codex(v.Exe,v.Minutes).Check(Root,ct))));});
         Click("Accept",()=>{current.Accepted=!current.Accepted;Write(Path.Combine(project,"metadata.json"),current);Refresh();});
+        Click("CopyResult",()=>{
+            CopyImage((BitmapSource)C<Image>("Result").Source);
+        });
         Click("Save",()=>{
             Directory.CreateDirectory(opt.Exports);
             var p=new SaveFileDialog{InitialDirectory=opt.Exports,Filter="PNG|*.png",FileName="thumbnail_"+DateTime.Now.ToString("yyyyMMdd_HHmmss")+".png",OverwritePrompt=false};

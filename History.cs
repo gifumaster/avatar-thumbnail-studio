@@ -51,9 +51,12 @@ partial class Studio {
     }
     void OpenHistoryImage(ListBoxItem target){
         if(target==null)return;
+        openHistoryPath(HistoryImagePath(target));
+    }
+    static string HistoryImagePath(ListBoxItem target){
         string file=Path.Combine((string)target.Tag,"result.png");
         if(!File.Exists(file))throw new IOException("この履歴の生成画像（result.png）が見つかりません。");
-        openHistoryPath(file);
+        return file;
     }
     void OpenHistoryRow(ListBoxItem row){
         if(job!=null){OpenHistoryImage(row);return;}
@@ -104,6 +107,12 @@ partial class Studio {
             OpenHistoryImage(menu.PlacementTarget as ListBoxItem);
         });
         menu.Items.Add(imageItem);
+        var copyItem=new MenuItem{Header="画像をコピー"};
+        copyItem.Click+=(o,e)=>Safe(()=>{
+            var target=menu.PlacementTarget as ListBoxItem;
+            if(target!=null)CopyImage(Load(HistoryImagePath(target)));
+        });
+        menu.Items.Add(copyItem);
         var browse=new MenuItem{Header="保存フォルダーを開く"};
         browse.Click+=(o,e)=>Safe(()=>{
             var target=menu.PlacementTarget as ListBoxItem;
@@ -126,7 +135,7 @@ partial class Studio {
             }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
         }
         FilterHistory();
-        Show("Records");if(job==null)Report("ダブルクリックで履歴を開く ・ 右クリックで生成画像や保存フォルダーを開く");
+        Show("Records");if(job==null)Report("ダブルクリックで履歴を開く ・ 右クリックで画像のコピーや保存フォルダーの表示");
     }
     void DeleteSelected(Func<string,bool> confirm,Action<string> recycle){
         var list=C<ListBox>("List");
