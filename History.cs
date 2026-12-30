@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 
 class Entry {
     public string Tags,Avatar,Style,Ratio,Prompt,Extra,Engine,Date;
-    public bool Accepted,BridgeSheet,StrictLayoutFace;
+    public bool Accepted,BridgeSheet,StrictLayoutFace,FillLayoutFace;
     public string Pose,Purpose,Repair;
     public bool Transparent;
     public Dictionary<string,string> Shot;
@@ -75,11 +75,14 @@ partial class Studio {
         C<TextBlock>("Count").Text=list.Items.Count+" 件";
     }
     static readonly System.Threading.SemaphoreSlim previewSlots=new System.Threading.SemaphoreSlim(4);
-    static async void LoadHistoryPreview(object sender,RoutedEventArgs e){
+    static void LoadHistoryPreview(object sender,RoutedEventArgs e){
         var row=(ListBoxItem)sender;
         var image=row.Template.FindName("PreviewImage",row) as Image;
+        LoadStudioThumbnail(row,image,Path.Combine((string)row.Tag,"result.png"));
+    }
+    static async void LoadStudioThumbnail(ListBoxItem row,Image image,string path){
         if(image==null||image.Source!=null)return;
-        string path=Path.Combine((string)row.Tag,"result.png");
+
         try{
             await previewSlots.WaitAsync();
             try{
@@ -193,6 +196,7 @@ partial class Studio {
         Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,current.Purpose));
         RestoreShot(current.Shot);
         Check("StrictLayoutFace").IsChecked=current.StrictLayoutFace&&restoredLayout!=null;
+        Check("FillLayoutFace").IsChecked=current.FillLayoutFace&&restoredLayout!=null;
         RestoreBackground(current.Style,current.Transparent);
         Menu("Pose").SelectedIndex=Math.Max(0,Array.IndexOf(Battle?battlePoses:poses,current.Pose));
         Menu("Ratio").SelectedItem=current.Ratio;

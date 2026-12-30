@@ -131,6 +131,7 @@ partial class Studio {
         Menu("Scope").SelectedIndex=1;Menu("Expression").SelectedItem="決意";Box("Extra").Text="テスト用";
         SetLayoutReference(args[1]);
         Check("StrictLayoutFace").IsChecked=true;
+        Check("FillLayoutFace").IsChecked=true;
         CopyLayout(x=>{throw new Exception("layout consent");});
         CopyReference(false,x=>{throw new Exception("consent bypass");});
         if(Btn("Go").IsEnabled||Btn("Import").IsEnabled||Btn("RefreshQuota").IsVisible)throw new Exception("manual gate");
@@ -140,6 +141,7 @@ partial class Studio {
         if(text==null||text.Contains("$imagegen")||text.Contains("transparent_background")||text.Contains("shell")||
             !text.Contains("顔＋髪型")||!text.Contains("決意")||!text.Contains("テスト用")||!text.Contains("2枚目"))throw new Exception("manual prompt");
         if(!text.Contains(StrictLayoutFaceInstruction)||!text.Contains("3枚目は構図専用")||text.Contains("一人だけ")||text.Contains("キャラクター単体")||text.Contains("バストアップで描く"))throw new Exception("three references");
+        if(!text.Contains(FillLayoutFaceInstruction)||text.Contains("1体なら1体"))throw new Exception("manual layout face fill");
         int count=0;
         CopyReference(false,x=>count++);CopyReference(true,x=>count++);
         CopyLayout(x=>count++);if(count!=3)throw new Exception("clipboard");
@@ -152,7 +154,9 @@ partial class Studio {
         if(current==null||current.Prompt!=text||current.Usage!=null||current.Extra!="テスト用"||!Btn("Save").IsEnabled)throw new Exception("import "+C<TextBlock>("Status").Text+" "+(current==null)+" "+Btn("Save").IsEnabled+" "+(current==null?"":current.Extra));
         Btn("Accept").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check("StrictLayoutFace").IsChecked=false;
+        Check("FillLayoutFace").IsChecked=false;
         History();C<ListBox>("List").SelectedIndex=0;Restore();
+        if(!FillLayoutFace||!current.FillLayoutFace)throw new Exception("layout face fill history");
         if(!StrictLayoutFace||!current.StrictLayoutFace||layoutImage==null||!File.Exists(Path.Combine(project,"layout.png"))||!current.Accepted||!Manual||current.Engine!="ChatGPT / 手動"||face==null||copied!=null)throw new Exception("manual history");
         Menu("Ratio").SelectedItem="1:1";Check("Crop").IsChecked=true;Preview();
         var output=(BitmapSource)C<Image>("Result").Source;

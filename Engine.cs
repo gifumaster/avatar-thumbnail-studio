@@ -202,10 +202,14 @@ class Codex : IGenerator {
         }
     }
     public string Generate(string folder,string prompt,CancellationToken token,Action<string> report,bool includeFace=false,bool includeLayout=false){
+        return Generate(folder,prompt,token,report,includeFace,includeLayout,null);
+    }
+    public string Generate(string folder,string prompt,CancellationToken token,Action<string> report,bool includeFace,bool includeLayout,string[] pairFiles){
         folder=Path.GetFullPath(folder);
         string images="-i \""+Path.Combine(folder,"source.png")+"\"";
         if(includeFace)images+=" -i \""+Path.Combine(folder,"face.png")+"\"";
         if(includeLayout)images+=" -i \""+Path.Combine(folder,"layout.png")+"\"";
+        if(pairFiles!=null)images=string.Join(" ",Array.ConvertAll(pairFiles,name=>"-i \""+Path.Combine(folder,name)+"\""));
         report(Check(folder,token));
         var events=new Events();
         report("参照画像を送信中");

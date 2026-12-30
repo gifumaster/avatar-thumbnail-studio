@@ -17,10 +17,10 @@ class Offline {
                 Console.WriteLine(@"{""type"":""turn.completed""}");
                 return;
             }
-            if(mode=="single"||mode=="pair"||mode=="layout"||mode=="triple"){
+            if(mode=="duo"||mode=="single"||mode=="pair"||mode=="layout"||mode=="triple"){
                 if(Array.IndexOf(a,"--model")>=0)Environment.Exit(3);
                 int i=Array.IndexOf(a,"-i");
-                string[] files=mode=="triple"?new[]{"source.png","face.png","layout.png"}:
+                string[] files=mode=="duo"?new[]{"1-A.png","2-B.png","3-pose.png","4-face-A.png","5-face-B.png"}:mode=="triple"?new[]{"source.png","face.png","layout.png"}:
                     mode=="layout"?new[]{"source.png","layout.png"}:mode=="pair"?new[]{"source.png","face.png"}:new[]{"source.png"};
                 if(i<0||a.Length!=i+files.Length*2+1||a[a.Length-1]!="-")Environment.Exit(2);
                 foreach(string file in files)
@@ -37,8 +37,8 @@ class Offline {
     string pathTest=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"日本語 空白 "+Guid.NewGuid())).FullName;
     if(new Codex(exe,1).AnalyzeTags(pathTest,"tags",CancellationToken.None)!="TAGS: Street, Cool")throw new Exception("analysis");
     Console.WriteLine("Tags only without image generation PASS");
-    foreach(var mode in new[]{"single","pair","layout","triple"}){
-        try{new Codex(exe,1).Generate(pathTest,mode,CancellationToken.None,Console.WriteLine,mode=="pair"||mode=="triple",mode=="layout"||mode=="triple");throw new Exception();}
+    foreach(var mode in new[]{"single","pair","layout","triple","duo"}){
+        try{new Codex(exe,1).Generate(pathTest,mode,CancellationToken.None,Console.WriteLine,mode=="pair"||mode=="triple",mode=="layout"||mode=="triple",mode=="duo"?new[]{"1-A.png","2-B.png","3-pose.png","4-face-A.png","5-face-B.png"}:null);throw new Exception();}
         catch(GenerationError e){if(!e.Detail.Contains("paths passed"))throw;}
         Console.WriteLine(mode+" absolute paths PASS");
     }

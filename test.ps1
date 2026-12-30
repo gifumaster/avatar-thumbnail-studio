@@ -19,6 +19,9 @@ try {
     $line=& "$dir\StudioTest.exe" --test "$dir\自作 test.png" "$dir\result.png" 2>&1 | Out-String
     if($LASTEXITCODE -or $line -notmatch 'PASS '){throw $line}
     'WPF tests passed'
+    $pairLog=& "$dir\StudioTest.exe" --test --pair-test 2>&1 | Out-String
+    if($LASTEXITCODE){throw "Pair test failed $pairLog"}
+    'Pair tests passed'
     & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$dir\Offline.exe" /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll Offline.cs Engine.cs
     if($LASTEXITCODE){throw 'Compile failed'}
     & "$dir\Offline.exe"

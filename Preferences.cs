@@ -8,7 +8,7 @@ using System.Windows.Controls;
 partial class Studio {
     public class Preferences {
         public string Name,Purpose,Style,Pose,Ratio,Extra;
-        public bool Transparent,StrictLayoutFace;
+        public bool Transparent,StrictLayoutFace,FillLayoutFace;
         public Dictionary<string,string> Shot;
     }
     string LastSettings {get{return Path.Combine(Root,"last-generation.json");}}
@@ -16,13 +16,14 @@ partial class Studio {
     Preferences Snapshot(string name=null){
         return new Preferences{Name=name,Purpose=Menu("Purpose").Text,Style=Menu("StyleList").Text,
             Pose=Menu("Pose").Text,Ratio=Menu("Ratio").Text,Shot=SelectedShot(),
-            Transparent=IsTransparent,StrictLayoutFace=Check("StrictLayoutFace").IsChecked==true,Extra=name==null?null:Box("Extra").Text};
+            Transparent=IsTransparent,FillLayoutFace=FillLayoutFace,StrictLayoutFace=Check("StrictLayoutFace").IsChecked==true,Extra=name==null?null:Box("Extra").Text};
     }
     void ApplyPreferences(Preferences value){
         if(value==null)return;
         Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,value.Purpose));
         RestoreShot(value.Shot);
         Check("StrictLayoutFace").IsChecked=value.StrictLayoutFace;
+        Check("FillLayoutFace").IsChecked=value.FillLayoutFace;
         RestoreBackground(value.Style,value.Transparent);
         Menu("Pose").SelectedIndex=Math.Max(0,Menu("Pose").Items.IndexOf(value.Pose));
         if(value.Name!=null){

@@ -15,6 +15,7 @@ using System.Reflection;
 partial class Studio {
 #if STUDIO_TEST
     void Test(string[] args,string inbox){
+        if(args.Contains("--pair-test")){new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();OpenPair();return;}
         if(!Manual||window.Icon==null)throw new Exception("first start");
         Menu("Mode").SelectedIndex=0;window.Show();window.UpdateLayout();
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(window.Dispatcher));
@@ -179,6 +180,18 @@ partial class Studio {
         if(Compose("","4:3","",0).Contains("2枚目"))throw new Exception("single");
         Check("Consent").IsChecked=true;SetLayoutReference(args[2]);
         string layoutPrompt=CaptureEntry().Prompt;
+        var fill=Check("FillLayoutFace");
+        if(fill.Visibility!=Visibility.Visible||fill.IsChecked==true||layoutPrompt.Contains(FillLayoutFaceInstruction))
+            throw new Exception("layout face fill default");
+        fill.IsChecked=true;
+        var filled=CaptureEntry();
+        if(!filled.FillLayoutFace||!filled.Prompt.Contains(FillLayoutFaceInstruction)||filled.Prompt.Contains("1体なら1体")||
+           filled.Prompt.Contains("構図画像だけを基準"))throw new Exception("layout face fill prompt");
+        var fillPreset=json.Deserialize<Preferences>(json.Serialize(Snapshot("Fill")));
+        fill.IsChecked=false;ApplyPreferences(fillPreset);
+        if(!FillLayoutFace)throw new Exception("layout face fill preset");
+        fill.IsChecked=false;
+        if(CaptureEntry().Prompt!=layoutPrompt)throw new Exception("layout face fill off");
         if(Check("StrictLayoutFace").Visibility!=Visibility.Visible||Check("StrictLayoutFace").IsChecked==true||
             layoutPrompt.Contains(StrictLayoutFaceInstruction))throw new Exception("strict face default");
         Check("StrictLayoutFace").IsChecked=true;
@@ -196,6 +209,10 @@ partial class Studio {
             layoutPrompt.Contains("撮影範囲："))throw new Exception("layout reference");
         SetLayoutReference(null);
         if(!Menu("Pose").IsEnabled||!CaptureEntry().Prompt.Contains("98%"))throw new Exception("restore controls");
+        fill.IsChecked=true;
+        if(fill.Visibility!=Visibility.Collapsed||CaptureEntry().FillLayoutFace||CaptureEntry().Prompt.Contains(FillLayoutFaceInstruction))
+            throw new Exception("fill without layout");
+        fill.IsChecked=false;
         Check("StrictLayoutFace").IsChecked=true;
         if(Check("StrictLayoutFace").Visibility!=Visibility.Collapsed||CaptureEntry().StrictLayoutFace||CaptureEntry().Prompt.Contains(StrictLayoutFaceInstruction))throw new Exception("strict without layout");
         Check("StrictLayoutFace").IsChecked=false;

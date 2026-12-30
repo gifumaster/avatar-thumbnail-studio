@@ -133,7 +133,7 @@ partial class Studio {
     }
     void RefreshLayoutReference(){
         bool active=layoutImage!=null;
-        Check("StrictLayoutFace").Visibility=active?Visibility.Visible:Visibility.Collapsed;
+        Check("FillLayoutFace").Visibility=Check("StrictLayoutFace").Visibility=active?Visibility.Visible:Visibility.Collapsed;
         bool idle=job==null;
         Btn("PickLayout").IsEnabled=idle&&source!=null;
         Btn("FlipLayout").IsEnabled=Btn("ClearLayout").IsEnabled=idle&&active;

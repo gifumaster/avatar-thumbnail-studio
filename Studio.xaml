@@ -13,8 +13,8 @@
 <DockPanel Margin="16,12">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
 <Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="Presets" DockPanel.Dock="Right" Padding="12,9" Margin="0,0,8,0">プリセット ▾</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
-<ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
-<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.12.1</Run></TextBlock></DockPanel>
+<Button Name="Pair" DockPanel.Dock="Right" Background="#305675" Padding="12,8" Margin="0,0,8,0">ペア</Button><ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
+<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.13.3</Run></TextBlock></DockPanel>
 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><Button DockPanel.Dock="Right" Name="ShowLog" Margin="0,0,6,0" Padding="10,5" ToolTip="生成中もログを確認・コピーできます">ログ</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <DockPanel>
@@ -49,7 +49,7 @@
 </Style>
 </Grid.Resources>
 <Border Background="#1A1E28" CornerRadius="12" Padding="16"><DockPanel>
-<DockPanel DockPanel.Dock="Top"><Button Name="Pick" DockPanel.Dock="Right" Padding="12,5">画像を選択</Button><TextBlock Style="{StaticResource Title}">参照画像</TextBlock></DockPanel>
+<DockPanel DockPanel.Dock="Top"><Button Name="Pick" DockPanel.Dock="Right" Padding="9,5">画像を選択</Button><ContentControl Name="AvatarLibrary" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="ソロ・ペア共通のアバター資料"/></DockPanel>
 <Border DockPanel.Dock="Bottom" Name="FaceArea" AllowDrop="True" Background="#232A37" CornerRadius="8" Padding="9" Margin="0,10,0,0">
 <StackPanel>
 <WrapPanel><TextBlock FontWeight="SemiBold" Margin="0,0,8,0">顔アップ（任意）</TextBlock>
@@ -142,7 +142,9 @@
 <Button Name="FlipLayout" FontSize="12" Padding="4,3" Margin="0,4,0,0" ToolTip="構図のみを反転します。もう一度押すと元に戻ります。">↔ 左右反転</Button><TextBlock Name="LayoutNote" FontSize="12" Margin="3,4,0,0" TextWrapping="Wrap" Foreground="#AFC6D8"/>
 </StackPanel>
 </DockPanel></Border>
-<CheckBox Name="StrictLayoutFace" Margin="0,0,0,7" Foreground="White" Visibility="Collapsed" ToolTip="構図画像の頭部・顎・首の角度を優先します。視線の指定は瞳の方向だけに適用します。">顔の向きを構図に忠実に合わせる</CheckBox><DockPanel Margin="0,0,0,6"><TextBlock Width="94">ポーズ</TextBlock><ComboBox Name="Pose"/></DockPanel>
+<CheckBox Name="StrictLayoutFace" Margin="0,0,0,7" Foreground="White" Visibility="Collapsed" ToolTip="構図画像の頭部・顎・首の角度を優先します。視線の指定は瞳の方向だけに適用します。">顔の向きを構図に忠実に合わせる</CheckBox>
+<CheckBox Name="FillLayoutFace" Margin="0,0,0,7" Foreground="White" Visibility="Collapsed" IsChecked="False" ToolTip="左右に広い余白がある場合だけ、ポーズと撮影範囲を保ったまま人物を片側に寄せ、反対側に同じアバターの顔アップを1つ追加するようAIに指示します。">左右の余白が広いときに顔アップを追加</CheckBox>
+<DockPanel Margin="0,0,0,6"><TextBlock Width="94">ポーズ</TextBlock><ComboBox Name="Pose"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">撮影範囲</TextBlock><ComboBox Name="Framing"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">画面占有率</TextBlock><ComboBox Name="Coverage" ToolTip="指定範囲の人物が画面の高さに占める割合の目安です。"/></DockPanel>
 <DockPanel Margin="0,0,0,6"><TextBlock Width="94">カメラアングル</TextBlock><ComboBox Name="Angle"/></DockPanel>

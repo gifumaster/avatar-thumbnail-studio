@@ -23,7 +23,7 @@ jobs:
           $version = $exe.VersionInfo.FileVersion
           if ("$env:GITHUB_REF_NAME.0" -ne "v$version") { throw 'Version mismatch' }
           $zip = "AvatarThumbnailStudio-$env:GITHUB_REF_NAME-win-x64.zip"
-          Compress-Archive -LiteralPath $exe.FullName,README.md,preview.png,LayoutPresets -DestinationPath $zip
+          Compress-Archive -LiteralPath $exe.FullName,README.md,preview.png,LayoutPresets,docs -DestinationPath $zip
           $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip).Path)
           try {
             $presets = @(Get-ChildItem LayoutPresets/*.png)

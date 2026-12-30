@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Threading;
@@ -100,9 +100,16 @@ partial class Studio {
         }
         static readonly string[] presets={"自然に修正","手・指を修正","顔を元に近づける","表情を変更","衣装を再現","装飾品を復元","不要物を除去","自由入力"};
         static readonly string[] instructions={"周囲と調和するように不自然な部分を修復。","関節、指の本数、重なり、手首の向きを自然に修正。","参考画像の顔立ちと目の形に合わせる。","顔立ちを変えずに表情を調整。","参考画像の衣装の色・形・模様を復元。","参考画像の装飾品の形と配置を復元。","指定範囲の不要物を消して周囲を自然につなぐ。",""};
+        readonly int pairSlot;
+        readonly Action<BitmapSource,string,TokenCount> pairSave;
         string Reference {
             get{
                 int n=kind.SelectedIndex;
+                if(pairSave!=null){
+                    if(n<2||n>5)return null;
+                    string faceFile=PairFile(parent,2+pairSlot);
+                    return Path.GetFileName(n<=3&&File.Exists(faceFile)?faceFile:PairFile(parent,pairSlot));
+                }
                 if(n==2||n==3)return record.Face=="face.png"?"face.png":"source.png";
                 return n==4||n==5?"source.png":null;
             }
@@ -184,10 +191,12 @@ partial class Studio {
                 Get<UIElement>(key).Visibility=review?Visibility.Visible:Visibility.Collapsed;
             ButtonFor("Stop").Visibility=pending==null?Visibility.Collapsed:Visibility.Visible;
         }
-        internal RepairDialog(Studio owner,string dir,Entry entry){
+        internal RepairDialog(Studio owner,string dir,Entry entry,Window pairOwner=null,int slot=0,Action<BitmapSource,string,TokenCount> onSave=null){
+            pairSlot=slot;pairSave=onSave;
             app=owner;parent=dir;record=entry;manual=app.Manual;
             original=Load(Path.Combine(dir,"result.png"));
-            dialog.Owner=app.window;dialog.Resources.MergedDictionaries.Add(app.window.Resources);
+            dialog.Owner=pairOwner??app.window;
+            if(pairSave!=null)dialog.Title="ペア部分修正   /   "+(slot==0?"A（青の役）":"B（赤の役）");dialog.Resources.MergedDictionaries.Add(app.window.Resources);
             var grid=Get<Grid>("Surface");grid.Width=original.PixelWidth;grid.Height=original.PixelHeight;
             paint=Get<InkCanvas>("Paint");
             paint.DefaultDrawingAttributes=new DrawingAttributes{Color=Color.FromRgb(255,38,82),IgnorePressure=true};
@@ -222,7 +231,7 @@ partial class Studio {
             consent.Checked+=(s,e)=>enable();consent.Unchecked+=(s,e)=>enable();
             kind.SelectionChanged+=(s,e)=>{
                 consent.IsChecked=false;
-                Get<TextBlock>("Files").Text="送信対象　元画像・マスク"+(Reference==null?"":Reference=="face.png"?"・顔アップ":"・元の参照画像");
+                Get<TextBlock>("Files").Text="送信対象　元画像・マスク"+(Reference==null?"":Reference.Contains("face")?"・顔アップ":"・元の参照画像");
                 ButtonFor("Reference").IsEnabled=Reference!=null;
             };
             kind.SelectedIndex=0;enable();
@@ -291,6 +300,7 @@ partial class Studio {
         }
         void Commit(){
             if(generated==null||!ButtonFor("Save").IsEnabled)return;
+            if(pairSave!=null){pairSave(Output,Prompt(),usage);dialog.Close();return;}
             var entry=json.Deserialize<Entry>(json.Serialize(record));
             entry.Accepted=false;entry.Usage=usage;
             entry.Engine=manual?"ChatGPT / 手動":"Codex CLI / image_generation";
