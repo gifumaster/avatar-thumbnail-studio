@@ -14,6 +14,49 @@ using System.Reflection;
 
 partial class Studio {
 #if STUDIO_TEST
+    void RetentionTests(){
+        string prior=Root;
+        Root=Path.Combine(Path.GetTempPath(),"R"+Guid.NewGuid().ToString("N").Substring(0,12));
+        try{
+            string app=Path.Combine(Root,"i"),file="s.exe";
+            string exe=Path.Combine(app,file),live=Path.Combine(app,"LayoutPresets");
+            Directory.CreateDirectory(live);
+            File.Copy(Assembly.GetExecutingAssembly().Location,exe);
+            var preset=Directory.GetFiles(PresetImages,"*.png").OrderBy(p=>p.Length).First();
+            string name=Path.GetFileName(preset);
+            File.Copy(preset,Path.Combine(live,name));
+            File.WriteAllText(Path.Combine(live,"new.jpg"),"added");
+            EnsureCustom();
+            File.WriteAllText(Path.Combine(CustomPresets,name),"existing");
+            Func<string,string> generation=content=>{
+                string path=Path.Combine(app,"Studio-backup-"+Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(Path.Combine(path,"LayoutPresets"));
+                File.Copy(exe,Path.Combine(path,file));
+                File.WriteAllText(Path.Combine(path,"LayoutPresets",name),content);
+                return path;
+            };
+            string first=generation("edit one"),second=generation("edit two"),keep=generation("recent");
+            if(!MigrateLayouts(exe,null)||!Directory.Exists(first)||!File.Exists(Path.Combine(live,name))||
+                File.Exists(Path.Combine(live,"new.jpg"))||File.ReadAllText(Path.Combine(CustomPresets,"new.jpg"))!="added")
+                throw new Exception("migration");
+            if(!MigrateLayouts(exe,keep)||Directory.Exists(first)||Directory.Exists(second)||
+                Directory.GetDirectories(app,"Studio-backup-*").Length!=1||!File.Exists(Path.Combine(keep,file)))
+                throw new Exception("retention");
+            var values=Directory.GetFiles(CustomPresets).Select(File.ReadAllText).ToArray();
+            if(values.Length!=5||File.ReadAllText(Path.Combine(CustomPresets,name))!="existing"||
+                new[]{"edit one","edit two","recent","added"}.Except(values).Any())throw new Exception("custom conflict");
+            string locked=generation("locked"),image=Path.Combine(locked,"LayoutPresets",name);
+            using(File.Open(image,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
+                if(MigrateLayouts(exe,keep)||!File.Exists(image)||!File.Exists(Path.Combine(locked,file)))
+                    throw new Exception("unsafe retirement");
+            }
+            if(!MigrateLayouts(exe,keep)||Directory.Exists(locked)||!Directory.GetFiles(CustomPresets).Select(File.ReadAllText).Contains("locked"))
+                throw new Exception("retry retirement");
+            string foreign=generation("nested");
+            Directory.CreateDirectory(Path.Combine(foreign,"LayoutPresets","sub"));
+            if(MigrateLayouts(exe,keep)||!File.Exists(Path.Combine(foreign,file)))throw new Exception("unexpected folder");
+        }finally{Root=prior;}
+    }
     void UpdateTests(){
         var v=ReleaseVersion("v1000.0.0");
         string hash;
@@ -48,6 +91,7 @@ partial class Studio {
     }
     void Test(string[] args,string inbox){
         UpdateTests();
+        RetentionTests();
         if(args.Contains("--pair-test")){new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();OpenPair();return;}
         if(!Manual||window.Icon==null)throw new Exception("first start");
         Menu("Mode").SelectedIndex=0;window.Show();window.UpdateLayout();
@@ -532,16 +576,17 @@ partial class Studio {
         if(samples.Items.Count!=countBefore)throw new Exception("restore layouts");
         File.Copy(args[2],Path.Combine(PresetImages,"sample.png"));
         Btn("ReloadLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if(samples.Items.Count!=countBefore+1)throw new Exception("reload layout");
+        if(samples.Items.Count!=countBefore||!File.Exists(Path.Combine(CustomPresets,"sample.png")))throw new Exception("reload layout");
         var expectedPreset=Load(SelectedReference.FilePath);
         Btn("UseReference").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if(layoutImage==null||layoutImage.PixelWidth!=expectedPreset.PixelWidth||layoutImage.PixelHeight!=expectedPreset.PixelHeight||face!=keptFace)throw new Exception("preset apply");
         OpenLibrary(true);
         Btn("PersonalLayouts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if(!layoutLibrary||SelectedReference!=null||!Btn("SaveReference").IsEnabled)throw new Exception("layout library isolation");
+        if(!layoutLibrary||SelectedReference==null||SelectedReference.Name!="sample"||!Btn("SaveReference").IsEnabled)throw new Exception("layout library isolation");
         StoreReference("試験A");
         StoreReference("試験B");
         string layoutPath=SelectedReference.FilePath;
+        if(Path.GetDirectoryName(layoutPath)!=CustomPresets)throw new Exception("custom storage");
         Btn("CloseLibrary").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         SetLayoutReference(null);
         Check("LockFace").IsChecked=true;

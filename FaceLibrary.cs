@@ -58,7 +58,7 @@ partial class Studio {
             layoutLibrary?"構図画像だけを適用します。メイン画像と顔は変わりません。":"顔画像と差し替え範囲を一緒に適用します。";
         Btn("SaveReference").IsEnabled=job==null&&(layoutLibrary?layoutImage:face)!=null;
         if(standardLayouts)C<TextBlock>("LibraryHint").Text=source==null?"先にメイン画像を選択してください。":
-            selected?"選択したポーズと画角を構図画像として使います。":"LayoutPresets に画像を追加して再読み込みしてください。";
+            selected?"選択したポーズと画角を構図画像として使います。":"自作画像は「自分の構図」の保存先に追加してください。";
         Btn("DeleteReference").Visibility=standardLayouts?Visibility.Collapsed:Visibility.Visible;
         Btn("DeleteReference").IsEnabled=!standardLayouts&&job==null&&selected;
         Btn("UseReference").IsEnabled=job==null&&selected&&SelectedReference.Thumb!=null&&source!=null&&!locked;
@@ -70,16 +70,18 @@ partial class Studio {
             Btn(key).Background=Btn(key==layoutFilter?"UseReference":"CloseLibrary").Background;
         list.Items.Clear();
         string folder=standardLayouts?PresetImages:LibraryFolder;
-        if(Directory.Exists(folder)){
-            var files=Directory.GetFiles(folder,standardLayouts?"*":"?_*.png")
+        bool personal=layoutLibrary&&!standardLayouts;
+        if(Directory.Exists(folder)||personal){
+            var files=(Directory.Exists(folder)?Directory.GetFiles(folder,standardLayouts?"*":"?_*.png"):new string[0])
+                .Concat(personal&&Directory.Exists(CustomPresets)?Directory.GetFiles(CustomPresets).Where(LayoutFile):Enumerable.Empty<string>())
                 .Where(p=>!standardLayouts||MatchesLayout(p))
                 .Where(p=>!standardLayouts||new[]{".png",".jpg",".jpeg"}.Contains(Path.GetExtension(p),StringComparer.OrdinalIgnoreCase))
                 .OrderBy(p=>standardLayouts && Path.GetFileNameWithoutExtension(p).Contains("二面"))
-                .ThenBy(p=>standardLayouts?Path.GetFileName(p):Path.GetFileName(p).Substring(2));
+                .ThenBy(p=>standardLayouts||personal?Path.GetFileName(p):Path.GetFileName(p).Substring(2));
             foreach(var path in files){
                 string name=Path.GetFileNameWithoutExtension(path);
                 int range=0;
-                if(!standardLayouts){
+                if(!standardLayouts&&Path.GetDirectoryName(path)!=CustomPresets){
                     if(name.Length<3||name[1]!='_')continue;
                     range=name[0]-'0';
                     if(layoutLibrary?name[0]!='L':range<0||range>=scopes.Length)continue;
@@ -102,6 +104,7 @@ partial class Studio {
             var active=Btn("UseReference").Background;
             var normal=Btn("CloseLibrary").Background;
             Btn("StandardLayouts").Background=standardLayouts?active:normal;
+            Btn("CustomFolder").Visibility=standardLayouts?Visibility.Collapsed:Visibility.Visible;
             Btn("PersonalLayouts").Background=standardLayouts?normal:active;
             C<TextBlock>("LayoutCount").Text=list.Items.Count+" 件";
         }
@@ -113,10 +116,12 @@ partial class Studio {
         if(name.Length==0)return;
         if(name.Length>60||name.IndexOfAny(Path.GetInvalidFileNameChars())>=0)
             throw new Exception("画像の名前にはファイル名に使える文字を60文字以内で指定してください。");
+        if(layoutLibrary)EnsureCustom();
         Directory.CreateDirectory(LibraryFolder);
         if(Directory.GetFiles(LibraryFolder,"?_*.png").Any(p=>String.Equals(Path.GetFileNameWithoutExtension(p).Substring(2),name,StringComparison.OrdinalIgnoreCase)))
             throw new Exception("同じ名前の画像があります。別の名前を指定してください。");
-        string path=Path.Combine(LibraryFolder,(layoutLibrary?"L":Scope.ToString())+"_"+name+".png");
+        string path=layoutLibrary?Path.Combine(CustomPresets,name+".png"):Path.Combine(LibraryFolder,Scope+"_"+name+".png");
+        if(File.Exists(path))throw new Exception("同じ名前の画像があります。別の名前を指定してください。");
         string temp=path+"."+Guid.NewGuid().ToString("N");
         try{Save(sketch??(layoutLibrary?layoutImage:face),temp);File.Move(temp,path);}
         finally{if(File.Exists(temp))File.Delete(temp);}
@@ -144,7 +149,8 @@ partial class Studio {
             Click(filter,()=>{layoutFilter=filter;ReloadLibrary();});
         }
         Click("PersonalLayouts",()=>SwitchLayouts(false));
-        Click("ReloadLayouts",()=>ReloadLibrary());
+        Click("CustomFolder",()=>{EnsureCustom();System.Diagnostics.Process.Start("explorer.exe","\""+CustomPresets+"\"");});
+        Click("ReloadLayouts",()=>{ImportLayouts(PresetImages,true);ReloadLibrary();});
         Click("OpenFaces",()=>OpenLibrary(false));
         Click("OpenLayouts",()=>OpenLibrary(true));
         Click("CloseLibrary",()=>Show("Editor"));

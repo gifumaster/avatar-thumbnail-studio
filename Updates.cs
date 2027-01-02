@@ -108,20 +108,28 @@ partial class Studio {
     static string InstallPackage(string exe,string folder){
         string root=Path.GetDirectoryName(exe);
         string backup=Path.Combine(root,"Studio-backup-"+Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(backup);
+
         string presets=Path.Combine(root,"LayoutPresets"),old=Path.Combine(backup,"LayoutPresets");
         string saved=Path.Combine(backup,Path.GetFileName(exe));
         string fresh=Path.Combine(folder,"LayoutPresets");
-        File.Move(exe,saved);
+        ImportLayouts(presets,false);
+        Directory.CreateDirectory(backup);
+
         try{
-            if(Directory.Exists(presets))Directory.Move(presets,old);
+            File.Move(exe,saved);
             try{
-                Directory.Move(fresh,presets);
-                try{File.Move(Path.Combine(folder,"AvatarThumbnailStudio.exe"),exe);}
-                catch{Directory.Move(presets,fresh);throw;}
-            }catch{if(Directory.Exists(old))Directory.Move(old,presets);throw;}
-        }catch{File.Move(saved,exe);throw;}
-        return backup;
+                if(Directory.Exists(presets))Directory.Move(presets,old);
+                try{
+                    Directory.Move(fresh,presets);
+                    try{File.Move(Path.Combine(folder,"AvatarThumbnailStudio.exe"),exe);}
+                    catch{Directory.Move(presets,fresh);throw;}
+                }catch{if(Directory.Exists(old))Directory.Move(old,presets);throw;}
+            }catch{File.Move(saved,exe);throw;}
+            return backup;
+        }catch{
+            try{Directory.Delete(backup,false);}catch(IOException){}catch(UnauthorizedAccessException){}
+            throw;
+        }
     }
     async void CheckUpdate(bool manual){
         if(checkingUpdate||job!=null||updateReady)return;
@@ -136,7 +144,7 @@ partial class Studio {
                 return;
             }
             string tag="v"+latest.ToString(3);
-            if(MessageBox.Show(window,tag+" をダウンロードして更新しますか？\n本体と構図をバックアップして置き換えます。次回起動から有効です。","Studio の更新",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+            if(MessageBox.Show(window,tag+" をダウンロードして更新しますか？\n直前の1世代を残し、旧バックアップは自作構図の保全後に整理します。次回起動から有効です。","Studio の更新",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             Run(async token=>{
                 string exe=Assembly.GetExecutingAssembly().Location;
                 string work=Path.Combine(Path.GetDirectoryName(exe),".studio-update-"+Guid.NewGuid().ToString("N"));
@@ -157,7 +165,8 @@ partial class Studio {
                     string backup=InstallPackage(exe,folder);
                     updateReady=true;
                     Btn("CheckUpdate").IsEnabled=false;
-                    MessageBox.Show(window,tag+" への更新が完了しました。Studio を閉じて再度起動してください。\n旧版の保存先\n"+backup,"Studio の更新");
+                    bool cleaned=await Task.Run(()=>MigrateLayouts(exe,backup));
+                    MessageBox.Show(window,tag+" への更新が完了しました。Studio を閉じて再度起動してください。\n旧版の保存先\n"+backup+"\n自作構図は構図ライブラリの「自分の構図」で使えます。"+(cleaned?"":"\n安全に整理できないバックアップを残しました。"),"Studio の更新");
                 }catch(Exception ex){
                     if(!token.IsCancellationRequested)MessageBox.Show(window,"更新できませんでした。\n"+ex.Message,"Studio の更新");
                 }finally{try{Directory.Delete(work,true);}catch(IOException){}}

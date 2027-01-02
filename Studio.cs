@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.15.0.0")]
-[assembly: AssemblyFileVersion("3.15.0.0")]
+[assembly: AssemblyVersion("3.15.1.0")]
+[assembly: AssemblyFileVersion("3.15.1.0")]
 
 
 partial class Studio {
@@ -293,6 +293,8 @@ partial class Studio {
 #if STUDIO_TEST
             if(test){s.Test(args,inbox);return 0;}
 #endif
+            if(primary&&!MigrateLayouts(Assembly.GetExecutingAssembly().Location,null))
+                s.Report("一部の構図を移行できませんでした。元のフォルダーを確認してください。");
             if(fromUnity)s.ConnectUnity(args[1]);
             if(primary)s.ListenUnity(inbox);
             if(primary && s.opt.AutoUpdate)s.window.ContentRendered+=(o,e)=>s.CheckUpdate(false);
