@@ -24,7 +24,21 @@ partial class Studio {
         return ArtNames.Contains(name)?name:fallback;
     }
     static string ArtDirection(string name){
-        return "\n画風："+name+"。"+ArtDetails[Array.IndexOf(ArtNames,name)]+"。外見資料の顔立ち・髪色・衣装・装飾を保ち、構図資料の画風は取り入れない。";
+        string direction="\n画風："+name+"。"+ArtDetails[Array.IndexOf(ArtNames,name)]+"。外見資料の顔立ち・髪色・衣装・装飾を保ち、構図資料の画風は取り入れない。";
+        string technique;
+        switch(name){
+            case "厚塗り":
+                technique="不透明な油彩。輪郭線を塗り込み、明暗と暖色・寒色の大きな色面で形を立ち上げる。頬や鼻、指の面に沿って幅広い平筆の跡を残す。髪は太い束ごとに絵具を重ね、光の当たる稜線に厚い一筆を置く。服の柄も折り目に沿った筆致で描く。均一な細線やエアブラシ仕上げは避ける。";
+                break;
+            case "色鉛筆":
+                technique="乾いた色鉛筆の手描き。輪郭は筆圧で濃淡の変わる途切れた色線。頬や手の明部は紙の白を広く残し、影は斜線の密度と交差で作る。髪は流れに沿う長い線、服の柄は短い重ね線で描く。線の隙間に紙目を残し、滑らかなデジタル塗りや光沢を避ける。";
+                break;
+            case AnimeArt:
+                technique="日本のテレビアニメの一場面。強弱のある整理された線画と明るいベース色。前髪の落ち影と顎下の影は境界の明快な一段影。鼻と口は短い線、瞳は澄んだ色と小さな光点で表す。髪は大きな束と帯状のハイライトにまとめ、服の柄は平面的に図案化する。肌の光沢、細密な毛筋、布の織り目は省く。";
+                break;
+            default:return direction;
+        }
+        return direction+"\n外見資料からは人物の特徴と配色を読み取り、顔・手・髪・衣装のすべてを次の技法で描き直す。表面にフィルターを重ねるだけの処理は禁止。"+technique;
     }
     string SoloArt {
         get{return (string)Btn("ChooseArt").Content;}

@@ -18,6 +18,7 @@ try {
     }
     $line=& "$dir\StudioTest.exe" --test "$dir\自作 test.png" "$dir\result.png" 2>&1 | Out-String
     if($LASTEXITCODE -or $line -notmatch 'PASS '){throw $line}
+    $line -split "`n" | Where-Object {$_ -match '^1000 records'}
     'WPF tests passed'
     $pairLog=& "$dir\StudioTest.exe" --test --pair-test 2>&1 | Out-String
     if($LASTEXITCODE){throw "Pair test failed $pairLog"}

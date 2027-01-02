@@ -42,7 +42,8 @@ partial class Studio {
         Write(SettingsFile,next);
         opt=next;
         if(changed){
-            C<ListBox>("List").Items.Clear();
+            historyRows.Clear();
+            lock(historyCache)historyCache.Clear();
             if(current!=null)ResetResult();
             Check("Consent").IsChecked=false;
         }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Web.Script.Serialization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,9 +14,9 @@ partial class Studio {
         public bool Accepted;
         public TokenCount Usage;
     }
-    static PairInfo PairDetails(string dir){
+    static PairInfo PairDetails(string dir,JavaScriptSerializer reader=null){
         string path=Path.Combine(dir,"history.json");
-        return File.Exists(path)?json.Deserialize<PairInfo>(File.ReadAllText(path))??new PairInfo():new PairInfo();
+        return File.Exists(path)?(reader??json).Deserialize<PairInfo>(File.ReadAllText(path))??new PairInfo():new PairInfo();
     }
     static bool PairRecord(string dir){
         return Regex.IsMatch(Path.GetFileName(dir),@"\A[0-9]{8}-[0-9]{6}-P[0-9]{2}-[a-f0-9]{6}\z")
@@ -40,14 +41,15 @@ partial class Studio {
         recycle(dir);
         if(Directory.Exists(dir))throw new IOException("履歴を削除できませんでした。");
     }
-    Entry DescribePair(string dir,string[] names){
+    Entry DescribePair(string dir,string[] names,JavaScriptSerializer reader=null){
         var parts=Path.GetFileName(dir).Split('-');
         string name=names.FirstOrDefault(n=>n.StartsWith(parts[2]+" "));
         DateTime time;
         string stamp=DateTime.TryParseExact(parts[0]+parts[1],"yyyyMMddHHmmss",null,System.Globalization.DateTimeStyles.None,out time)?time.ToString("yyyy/MM/dd HH:mm:ss"):parts[0];
         string meta=Path.Combine(dir,"pair.json");
-        var state=File.Exists(meta)?json.Deserialize<PairState>(File.ReadAllText(meta)):new PairState();
-        var info=PairDetails(dir);
+        var state=File.Exists(meta)?(reader??json).Deserialize<PairState>(File.ReadAllText(meta)):new PairState();
+        if(state==null)throw new InvalidDataException("pair.json");
+        var info=PairDetails(dir,reader);
         bool done=File.Exists(Path.Combine(dir,"result.png"));
         string label=done?(File.Exists(Path.Combine(dir,"repair.txt"))?"部分修正":"生成済み"):"資料のみ";
         return new Entry{Avatar=string.IsNullOrWhiteSpace(info.Name)?"ペア":info.Name,Date=stamp,Pose=Path.GetFileNameWithoutExtension(name)??parts[2],
@@ -61,6 +63,8 @@ partial class Studio {
         dlg.Resources.MergedDictionaries.Add(window.Resources);
         var body=new DockPanel{Margin=new Thickness(16)};dlg.Content=body;
         var list=new ListBox{Background=owner.Background,Foreground=owner.Foreground,BorderThickness=new Thickness(0),ItemContainerStyle=C<ListBox>("List").ItemContainerStyle};
+        var records=new System.Collections.ObjectModel.ObservableCollection<ListBoxItem>();
+        list.ItemsSource=records;
         ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);
         var top=new DockPanel{Margin=new Thickness(0,0,0,8)};
         var filters=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,10)};
@@ -127,7 +131,7 @@ partial class Studio {
                 (Directory.GetDirectories(dir,"icons-*").Length>0?"・分割アイコン":"")+"が対象です。\n元画像・登録資料・他の履歴は残ります。";
             if(MessageBox.Show(dlg,warning,"ペア履歴の削除",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             DeletePairRecord(archive,dir,d=>FileSystem.DeleteDirectory(d,UIOption.OnlyErrorDialogs,RecycleOption.SendToRecycleBin,UICancelOption.ThrowException));
-            deleted(dir);list.Items.Remove(row);refresh();
+            ForgetRecord(dir);deleted(dir);records.Remove(row);refresh();
         });
         remove.Background=new SolidColorBrush(Color.FromRgb(121,57,72));
         foreach(var b in new[]{btn("戻る",dlg.Close),remove,star,labels}){DockPanel.SetDock(b,Dock.Right);bottom.Children.Add(b);}
@@ -138,6 +142,8 @@ partial class Studio {
             load.IsEnabled=valid&&(!readOnly||((Entry)selected().Content).Result=="result.png");
         };
         list.SelectionChanged+=(s,e)=>buttons();
+        string status=" 読込中";
+        Action updateCount=()=>count.Text=list.Items.Count+" 件"+status+(readOnly?"   生成中は閲覧のみ":"");
         refresh=()=>{
             var prior=selected();
             int index=list.SelectedIndex;
@@ -148,16 +154,17 @@ partial class Studio {
                 if(stars.IsChecked==true&&!entry.Accepted)return false;
                 if(mode.SelectedIndex>0&&(entry.Result=="result.png")!=(mode.SelectedIndex==1))return false;
                 if(pose.SelectedIndex>0&&entry.Pose!=(string)pose.SelectedItem)return false;
+                if(words.Length==0)return true;
                 string text=entry.Heading+" "+entry.Summary+" "+entry.Keywords+" "+entry.Extra;
                 return words.All(word=>text.IndexOf(word,StringComparison.OrdinalIgnoreCase)>=0);
             };
-            count.Text=list.Items.Count+" 件"+(readOnly?"   生成中は閲覧のみ":"");
+            updateCount();
             if(prior!=null&&list.Items.Contains(prior))list.SelectedItem=prior;
             else list.SelectedIndex=Math.Min(Math.Max(0,index),list.Items.Count-1);
             buttons();
         };
         var defaultPanel=list.ItemsPanel;
-        var wrap=new ItemsPanelTemplate(new FrameworkElementFactory(typeof(WrapPanel)));
+        var wrap=GalleryPanel.Template();
         Action view=()=>{
             list.Tag=gallery.IsChecked==true;
             list.ItemsPanel=gallery.IsChecked==true?wrap:defaultPanel;
@@ -182,22 +189,28 @@ partial class Studio {
             show.IsEnabled=copy.IsEnabled=done;
             a.IsEnabled=bRepair.IsEnabled=done&&!readOnly;
         };
-        int skipped=0;
-        if(Directory.Exists(archive))foreach(string dir in Directory.GetDirectories(archive).OrderByDescending(d=>d)){
-            try{
-                if(!PairRecord(dir))continue;
-                var info=DescribePair(dir,names);
+        var scan=new System.Threading.CancellationTokenSource();
+        dlg.Closed+=(s,e)=>scan.Cancel();
+        refresh();
+        Func<bool,System.Threading.Tasks.Task> populate=immediate=>ReadHistory(list,archive,names,scan.Token,immediate,(dir,info)=>{
                 var row=new ListBoxItem{Tag=dir,Content=info,ContextMenu=menu,ToolTip=info.Heading+"  "+info.Summary};
                 row.Loaded+=(s,e)=>LoadStudioThumbnail(row,row.Template.FindName("PreviewImage",row) as Image,Path.Combine(dir,info.Result));
                 row.Unloaded+=(s,e)=>{var pic=row.Template.FindName("PreviewImage",row) as Image;if(pic!=null)pic.Source=null;};
                 row.MouseDoubleClick+=(s,e)=>{if(e.ChangedButton==System.Windows.Input.MouseButton.Left)guard(()=>{list.SelectedItem=row;if(load.IsEnabled)open();});};
-                list.Items.Add(row);
-            }catch(Exception){skipped++;}
-        }
-        if(skipped>0)dlg.Title+="   /   読み込み失敗 "+skipped+" 件";
-        refresh();
+                records.Add(row);
+        },(loading,errors)=>{
+            status=(loading?" 読込中":"")+(errors>0?" 読込失敗 "+errors+" 件":"");
+            updateCount();
+            if(list.SelectedIndex<0&&list.Items.Count>0)list.SelectedIndex=0;
+            buttons();
+        });
+        dlg.Loaded+=async (s,e)=>{
+            try{await populate(false);}
+            catch(Exception ex){if(!scan.IsCancellationRequested){status=" 読込失敗";updateCount();dlg.Title+=" "+ex.Message;}}
+        };
 #if STUDIO_TEST
         if(Environment.GetCommandLineArgs().Contains("--pair-test")){
+            populate(true).GetAwaiter().GetResult();
             mode.SelectedIndex=2;
             if(list.Items.Count!=0||remove.IsEnabled)throw new Exception("empty filter");
             mode.SelectedIndex=1;pose.SelectedIndex=7;

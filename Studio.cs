@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.15.1.0")]
-[assembly: AssemblyFileVersion("3.15.1.0")]
+[assembly: AssemblyVersion("3.16.0.0")]
+[assembly: AssemblyFileVersion("3.16.0.0")]
 
 
 partial class Studio {
@@ -59,6 +59,7 @@ partial class Studio {
         logWindow.Show();
     }
     void Show(string panel){
+        if(panel!="Records"&&soloScan!=null)soloScan.Cancel();
         foreach(string n in new[]{"Editor","Prefs","Records","ReferenceLibrary","Sketch"})C<FrameworkElement>(n).Visibility=n==panel?Visibility.Visible:Visibility.Collapsed;
         Refresh();
     }
@@ -198,7 +199,7 @@ partial class Studio {
             q=>MessageBox.Show(window,q,"履歴の削除",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes,
             d=>Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(d,Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
                 Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin,Microsoft.VisualBasic.FileIO.UICancelOption.ThrowException)));
-        Click("Settings",Prefs);Click("History",History);Click("Restore",Restore);
+        Click("Settings",Prefs);Click("History",OpenRecords);Click("Restore",Restore);
         Click("ShowLog",ShowLog);
         Click("Back",()=>Show("Editor"));Click("CloseList",()=>Show("Editor"));
         Click("BrowseCli",()=>{

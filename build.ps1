@@ -12,7 +12,7 @@ try {
         }
     }
     $flags=@('/optimize+')
-    $sources=@("BackupRetention.cs","ArtStyles.cs","Updates.cs","PairHistory.cs","Pair.cs","Studio.cs","Settings.cs","Preferences.cs","Sessions.cs","History.cs","FaceLibrary.cs","Sketch.cs","Repair.cs","Images.cs","Prompts.cs","Generation.cs","UnityBridge.cs","Tags.cs","Manual.cs","Engine.cs")
+    $sources=@("BackupRetention.cs","ArtStyles.cs","Updates.cs","PairHistory.cs","Pair.cs","Studio.cs","Settings.cs","Preferences.cs","Sessions.cs","History.cs","HistoryLoading.cs","GalleryPanel.cs","FaceLibrary.cs","Sketch.cs","Repair.cs","Images.cs","Prompts.cs","Generation.cs","UnityBridge.cs","Tags.cs","Manual.cs","Engine.cs")
     foreach($png in Get-ChildItem "$PSScriptRoot/PairDrafts/P*.png"){
         $flags+="/resource:$($png.FullName),$($png.Name)"
     }

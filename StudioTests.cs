@@ -13,6 +13,14 @@ using Microsoft.Win32;
 using System.Reflection;
 
 partial class Studio {
+    void WaitForHistory(){
+        var frame=new System.Windows.Threading.DispatcherFrame();
+        var limit=DateTime.UtcNow.AddSeconds(20);
+        var timer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(10)};
+        timer.Tick+=(o,e)=>{if(soloScan==null||DateTime.UtcNow>limit){timer.Stop();frame.Continue=false;}};
+        timer.Start();System.Windows.Threading.Dispatcher.PushFrame(frame);
+        if(soloScan!=null)throw new Exception("history timeout");
+    }
 #if STUDIO_TEST
     void RetentionTests(){
         string prior=Root;
@@ -398,7 +406,7 @@ partial class Studio {
         if(logWindow==null||!(logWindow.Content is TextBox)||!((TextBox)logWindow.Content).IsReadOnly||
             !((TextBox)logWindow.Content).Text.Contains("busy test log"))throw new Exception("busy log");
         logWindow.Close();
-        Btn("History").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Btn("History").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitForHistory();
         var busyRows=C<ListBox>("List");busyRows.SelectedIndex=0;
         if(!busyRows.IsEnabled||!Box("Search").IsEnabled||!Btn("CloseList").IsEnabled||!Check("Gallery").IsEnabled||
             Btn("Restore").IsEnabled||Btn("StarRecord").IsEnabled||Btn("DeleteRecord").IsEnabled||
@@ -417,7 +425,7 @@ partial class Studio {
         Box("Search").Clear();busyRows.SelectedIndex=0;
         Btn("CloseList").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if(!C<Grid>("Editor").IsVisible||Btn("Go").IsEnabled)throw new Exception("busy history return");
-        Btn("History").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));busyRows.SelectedIndex=0;
+        Btn("History").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitForHistory();busyRows.SelectedIndex=0;
         busyReady.SetResult(true);
         var busyWait=new System.Windows.Threading.DispatcherFrame();
         var busyPoll=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(50)};
@@ -685,8 +693,52 @@ partial class Studio {
         Open(sheetPath);
         if(bridgeSheet||C<Image>("SourceImage").Source!=source||C<Grid>("Views").IsVisible)throw new Exception("manual sheet");
         if(unityDir!=second||face!=null||Box("Avatar").Text!="再撮影"||window.Title.Contains("試験"))throw new Exception("reuse");
+        TestLargeHistory();
         window.Close();
         Console.WriteLine("PASS "+Root+" END");
+    }
+    void TestLargeHistory(){
+        opt.HistoryFolder=Directory.CreateDirectory(Path.Combine(Root,"many")).FullName;
+        string changed=null;
+        for(int i=0;i<1000;i++){
+            var dir=Directory.CreateDirectory(Path.Combine(Projects,Guid.NewGuid().ToString("N"))).FullName;
+            File.WriteAllText(Path.Combine(dir,"metadata.json"),json.Serialize(new Entry{Avatar="Sample"+i,Accepted=i%10==0}));
+            if(i==1)changed=dir;
+        }
+        var list=C<ListBox>("List");
+        Check("Stars").IsChecked=false;
+        Box("Search").Clear();
+        Check("Gallery").IsChecked=true;
+        OpenRecords();
+        Show("Editor");
+        OpenRecords();
+        Box("Search").Text="Sample99";
+        WaitForHistory();
+        if(list.Items.Count!=11)throw new Exception("progressive search "+list.Items.Count);
+        Box("Search").Clear();window.UpdateLayout();
+        if(list.Items.Count!=1000)throw new Exception("large history");
+        window.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        int loaded=list.Items.Cast<ListBoxItem>().Count(x=>x.IsLoaded);
+        if(loaded==0||loaded>100)throw new Exception("gallery realization "+loaded);
+        var last=(ListBoxItem)list.Items[999];
+        list.ScrollIntoView(last);window.UpdateLayout();
+        window.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        if(!last.IsLoaded)throw new Exception("gallery scroll "+list.Items.IndexOf(list.Items.Cast<ListBoxItem>().First(x=>x.IsLoaded)));
+        Check("Stars").IsChecked=true;window.UpdateLayout();
+        if(list.Items.Count!=100)throw new Exception("large stars");
+        var unchanged=historyCache[(string)((ListBoxItem)list.Items[0]).Tag];
+        var previous=historyCache[changed];
+        File.WriteAllText(Path.Combine(changed,"metadata.json"),json.Serialize(new Entry{Avatar="Updated item",Accepted=true}));
+        OpenRecords();WaitForHistory();
+        if(list.Items.Count!=101||historyCache[changed]==previous||!historyCache.ContainsValue(unchanged))throw new Exception("history cache refresh");
+        string file=Path.Combine(Root,"thumb-test.png");
+        Save(result??source,file);
+        ReadThumb(file);
+        if(!File.Exists(ThumbPath(file)))throw new Exception("thumb cache");
+        File.WriteAllText(ThumbPath(file),"invalid");
+        File.SetLastWriteTimeUtc(ThumbPath(file),File.GetLastWriteTimeUtc(file));
+        if(ReadThumb(file).PixelWidth!=224)throw new Exception("thumb recovery");
+        Console.WriteLine("1000 records, loaded tiles "+loaded);
     }
     void TestRepair(){
         var prior=project;
