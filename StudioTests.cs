@@ -14,7 +14,40 @@ using System.Reflection;
 
 partial class Studio {
 #if STUDIO_TEST
+    void UpdateTests(){
+        var v=ReleaseVersion("v1000.0.0");
+        string hash;
+        using(var key=new System.Security.Cryptography.RSACryptoServiceProvider(2048,new System.Security.Cryptography.CspParameters(24))){
+            key.PersistKeyInCsp=false;
+            string pub=key.ToXmlString(false);
+            string prefix="AvatarThumbnailStudio|v1000.0.0|win-x64|AvatarThumbnailStudio-v1000.0.0-win-x64.zip|42|"+new string('A',64)+"|";
+            foreach(string date in new[]{"2099-01-01","2000-01-01"}){
+                var data=System.Text.Encoding.ASCII.GetBytes(prefix+date);
+                var sig=key.SignData(data,"SHA256");
+                if(date.StartsWith("2099")){
+                    if(ValidateManifest(data,sig,v,out hash,pub,Resource("RecoveryKey.xml"))!=42)throw new Exception("size");
+                    if(ValidateManifest(data,sig,v,out hash,Resource("UpdateKey.xml"),pub)!=42)throw new Exception("recovery");
+                    try{ValidateManifest(data,sig,v,out hash,Resource("UpdateKey.xml"),Resource("RecoveryKey.xml"));throw new Exception("foreign key");}
+                    catch(InvalidDataException){}catch(System.Security.Cryptography.CryptographicException){}
+                    data[0]^=1;
+                }
+                try{ValidateManifest(data,sig,v,out hash,pub,Resource("RecoveryKey.xml"));throw new Exception("invalid update accepted");}
+                catch(InvalidDataException){}
+            }
+        }
+        string folder=Path.Combine(Root,"staged"),exe=Path.Combine(Root,"old.exe");
+        Directory.CreateDirectory(Path.Combine(folder,"LayoutPresets"));
+        Directory.CreateDirectory(Path.Combine(Root,"LayoutPresets"));
+        File.WriteAllText(Path.Combine(Root,"LayoutPresets","old.txt"),"test");
+        File.WriteAllText(exe,"old");
+        try{InstallPackage(exe,folder);throw new Exception("missing exe");}catch(FileNotFoundException){}
+        if(File.ReadAllText(exe)!="old"||!File.Exists(Path.Combine(Root,"LayoutPresets","old.txt")))throw new Exception("rollback");
+        File.WriteAllText(Path.Combine(folder,"AvatarThumbnailStudio.exe"),"new");
+        var backup=InstallPackage(exe,folder);
+        if(File.ReadAllText(exe)!="new"||File.ReadAllText(Path.Combine(backup,"old.exe"))!="old")throw new Exception("backup");
+    }
     void Test(string[] args,string inbox){
+        UpdateTests();
         if(args.Contains("--pair-test")){new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();OpenPair();return;}
         if(!Manual||window.Icon==null)throw new Exception("first start");
         Menu("Mode").SelectedIndex=0;window.Show();window.UpdateLayout();
@@ -284,8 +317,14 @@ partial class Studio {
         if(Check("Crop").Visibility!=Visibility.Collapsed||C<Slider>("Position").Visibility!=Visibility.Collapsed)throw new Exception("empty crop");
         result=original;Menu("Ratio").SelectedItem="1:1";Preview();
         Prefs();string previous=Projects;
+        if(Check("AutoUpdate").IsChecked!=false||json.Deserialize<Options>("{}").AutoUpdate)throw new Exception("update default");
+        Check("AutoUpdate").IsChecked=true;
         Box("ProjectsPath").Text=Path.Combine(Root,"別の 履歴");
         ApplyOptions();
+        if(!json.Deserialize<Options>(File.ReadAllText(SettingsFile)).AutoUpdate)throw new Exception("update save");
+        Prefs();if(Check("AutoUpdate").IsChecked!=true)throw new Exception("update restore");
+        Check("AutoUpdate").IsChecked=false;ApplyOptions();
+        if(json.Deserialize<Options>(File.ReadAllText(SettingsFile)).AutoUpdate)throw new Exception("update off");
         if(Projects==previous||!Directory.Exists(Projects)||json.Deserialize<Options>(File.ReadAllText(SettingsFile)).HistoryFolder!=Projects)throw new Exception("history setting");
         project=Directory.CreateDirectory(Path.Combine(Projects,Guid.NewGuid().ToString("N"))).FullName;
         Save(source,Path.Combine(project,"source.png")); Save(result,Path.Combine(project,"result.png"));Save(originalFace,Path.Combine(project,"face.png"));

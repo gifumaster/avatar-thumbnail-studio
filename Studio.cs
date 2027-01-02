@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.13.3.0")]
-[assembly: AssemblyFileVersion("3.13.3.0")]
+[assembly: AssemblyVersion("3.14.0.0")]
+[assembly: AssemblyFileVersion("3.14.0.0")]
 
 
 partial class Studio {
@@ -205,6 +205,7 @@ partial class Studio {
         });
         Click("BrowseProjects",BrowseProjects);
         Click("Apply",ApplyOptions);
+        Click("CheckUpdate",()=>CheckUpdate(true));
         Click("Check",()=>{var v=Form();Run(async ct=>Report(await Task.Run(()=>new Codex(v.Exe,v.Minutes).Check(Root,ct))));});
         Click("Accept",()=>{current.Accepted=!current.Accepted;Write(Path.Combine(project,"metadata.json"),current);Refresh();});
         Click("Repair",()=>OpenRepair(project,current));
@@ -292,6 +293,7 @@ partial class Studio {
 #endif
             if(fromUnity)s.ConnectUnity(args[1]);
             if(primary)s.ListenUnity(inbox);
+            if(primary && s.opt.AutoUpdate)s.window.ContentRendered+=(o,e)=>s.CheckUpdate(false);
             return app.Run(s.window);
             }
         }catch(Exception e){if(test||args.Contains("--check-history"))Console.Error.WriteLine(e);else MessageBox.Show(e.Message);return 1;}

@@ -14,7 +14,7 @@
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
 <Button Name="Settings" DockPanel.Dock="Right">設定</Button><Button Name="Presets" DockPanel.Dock="Right" Padding="12,9" Margin="0,0,8,0">プリセット ▾</Button><Button Name="History" DockPanel.Dock="Right" Margin="0,0,8,0">生成履歴</Button>
 <Button Name="Pair" DockPanel.Dock="Right" Background="#305675" Padding="12,8" Margin="0,0,8,0">ペア</Button><ComboBox Name="Mode" DockPanel.Dock="Right" Width="198" Margin="8,0,14,0" VerticalAlignment="Center" ToolTip="生成方法を切り替えます"/>
-<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.13.3</Run></TextBlock></DockPanel>
+<Image Name="Brand" Width="36" Height="36" Margin="0,0,10,0"/><TextBlock FontSize="21" FontWeight="SemiBold">Avatar Thumbnail Studio <Run Foreground="#91A0B9" FontSize="12"> v3.14.0</Run></TextBlock></DockPanel>
 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="Cancel">キャンセル</Button><Button DockPanel.Dock="Right" Name="ShowLog" Margin="0,0,6,0" Padding="10,5" ToolTip="生成中もログを確認・コピーできます">ログ</Button><TextBlock Name="Status" TextWrapping="Wrap" Foreground="#ACBDD6" Text="画像を選んでください。読み込みはPC内で完結します。"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <DockPanel>
@@ -178,7 +178,10 @@
 </StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
 </DockPanel>
 <StackPanel Name="Prefs" Visibility="Collapsed">
-<TextBlock FontSize="20" Margin="0,0,0,10">設定</TextBlock>
+<DockPanel Margin="0,0,0,10">
+<Button Name="CheckUpdate" DockPanel.Dock="Right" Padding="12,5">今すぐ更新を確認</Button>
+<CheckBox Name="AutoUpdate" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0" Foreground="White" ToolTip="新版が見つかったら、ダウンロード前に確認します。">起動時に自動更新を確認（GitHub）</CheckBox>
+<TextBlock FontSize="20">設定</TextBlock></DockPanel>
 <StackPanel Name="CliConfig"><TextBlock>公式 Codex CLI（信頼できる codex.exe の絶対パス）</TextBlock><DockPanel Margin="0,5,0,10"><Button Name="BrowseCli" DockPanel.Dock="Right" Margin="8,0,0,0">参照</Button><TextBox Name="Exe"/></DockPanel></StackPanel>
 <TextBlock>生成履歴の保存先（変更時は表示・保存先を切り替えます。既存データは自動移動しません）</TextBlock>
 <DockPanel Margin="0,5,0,10"><Button DockPanel.Dock="Right" Name="BrowseProjects" Padding="12,6" Margin="8,0,0,0">フォルダ選択</Button><TextBox Name="ProjectsPath"/></DockPanel>

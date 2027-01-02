@@ -2,6 +2,8 @@
 
 VRChat アバターの二面図・三面図から、ChatGPT でサムネイルや立ち絵を作る Windows アプリです。ソロ79種類とペア13種類の構図からポーズを選べます。Unity 連携を使えば、アバターの撮影から VRChat SDK への画像設定まで進められます。
 
+**v3.14.0 の更新機能**　設定から GitHub の正式版を確認できます。起動時の確認は初期設定でオフです。[更新手順](docs/guide.md#studio-の更新)
+
 **v3.13.3 のペア制作**　ソロの「アバター ▾」とペアの「資料」で登録済みアバターを共有できます。上部の「ペア」から二人の外見資料を指定できます。1枚絵にも対応し、役割交換・左右反転・個別の表情や視線・ペア履歴・部分修正・アイコン分割が使えます。[ペアの操作ガイド](docs/guide.md#ペア制作)
 
 **[Windows 版をダウンロード](https://github.com/gifumaster/avatar-thumbnail-studio/releases/latest)** · [紹介サイト](https://gifumaster.github.io/avatar-thumbnail-studio/) · [操作ガイド](https://github.com/gifumaster/avatar-thumbnail-studio/blob/main/docs/guide.md)

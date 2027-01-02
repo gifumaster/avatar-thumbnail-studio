@@ -9,6 +9,7 @@ class Options {
     public string Exe="",Exports=Path.Combine(Studio.Root,"exports"),Prompt=Studio.Resource("prompt.txt"),Ratio="4:3";
 
     public string HistoryFolder=Path.Combine(Studio.Root,"projects");
+    public bool AutoUpdate;
     public int Minutes=10;
 }
 
@@ -51,9 +52,10 @@ partial class Studio {
     Options Form(){
         int min;
         if(!int.TryParse(Box("Minutes").Text,out min)||min<1||min>60)throw new Exception("1〜60 分を指定してください。");
-        return new Options{Exe=Box("Exe").Text.Trim().Trim('"'),Exports=Box("Exports").Text.Trim(),Minutes=min,Prompt=Box("Prompt").Text,Ratio=Menu("DefaultRatio").Text};
+        return new Options{AutoUpdate=Check("AutoUpdate").IsChecked==true,Exe=Box("Exe").Text.Trim().Trim('"'),Exports=Box("Exports").Text.Trim(),Minutes=min,Prompt=Box("Prompt").Text,Ratio=Menu("DefaultRatio").Text};
     }
     void Prefs(){
+        Check("AutoUpdate").IsChecked=opt.AutoUpdate;
         Box("Exe").Text=opt.Exe;Box("ProjectsPath").Text=Projects;Box("Exports").Text=opt.Exports;Box("Prompt").Text=opt.Prompt;
         Box("Minutes").Text=opt.Minutes.ToString();Menu("DefaultRatio").SelectedItem=opt.Ratio;Show("Prefs");
     }

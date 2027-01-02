@@ -34,11 +34,11 @@ jobs:
           } finally { $archive.Dispose() }
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
           "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ASCII
-      - name: Publish
+      - name: Prepare draft for locally signed Windows release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = "AvatarThumbnailStudio-$env:GITHUB_REF_NAME-win-x64.zip"
           $bridge = (Get-ChildItem dist/*.zip).FullName
-          gh release create $env:GITHUB_REF_NAME $zip "$zip.sha256" $bridge dist/index.json --verify-tag --title "Avatar Thumbnail Studio $env:GITHUB_REF_NAME" --notes-file RELEASE.md
+          gh release create $env:GITHUB_REF_NAME --draft $bridge dist/index.json --verify-tag --title "Avatar Thumbnail Studio $env:GITHUB_REF_NAME" --notes-file RELEASE.md
