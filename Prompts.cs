@@ -170,7 +170,8 @@ partial class Studio {
     string Compose(string style,string ratio,string extra,int index){
         string[] moves=Battle?battleMoves:directions;
         if(index<0||index>=moves.Length)index=0;
-        string basic=BaseDirection(opt.Prompt,IsTransparent||style=="緑一色"||style=="白背景＋足元の影"||style=="白背景＋シルエット影",Menu("Purpose").SelectedIndex==4);
+        string basic=BaseDirection(opt.Prompt,IsTransparent||style=="緑一色"||style=="白背景＋足元の影"||style=="白背景＋シルエット影",SoloArt!=OriginalArt);
+        basic+=ArtDirection(SoloArt);
         bool adjust=Menu("Proportion").SelectedIndex>0;
         if(adjust)basic=basic.Replace("髪型、髪色、瞳の色、体型を維持する。","髪型、髪色、瞳の色を維持する。");
         if(Scope!=0)basic=basic.Replace("髪型、髪色、瞳の色","瞳の色");
@@ -193,6 +194,6 @@ partial class Studio {
     Entry CaptureEntry(TagGroup[] groups=null){
         string style=Menu("StyleList").Text,ratio=Menu("Ratio").Text,extra=Box("Extra").Text;
         string prompt=Compose(style,ratio,extra,Menu("Pose").SelectedIndex)+TagPrompt(groups??ReadTags());
-        return new Entry{FillLayoutFace=FillLayoutFace,StrictLayoutFace=StrictLayoutFace,Layout=layoutImage==null?null:"layout.png",BridgeSheet=bridgeSheet,FaceScope=face==null?null:scopes[Scope],Purpose=Menu("Purpose").Text,Transparent=IsTransparent,Shot=SelectedShot(),Face=face==null?null:"face.png",Pose=Menu("Pose").Text,Avatar=Box("Avatar").Text,Style=style,Ratio=ratio,Extra=extra,Prompt=prompt,Engine=Manual?"ChatGPT / 手動":"Codex CLI / image_generation"};
+        return new Entry{Art=SoloArt,FillLayoutFace=FillLayoutFace,StrictLayoutFace=StrictLayoutFace,Layout=layoutImage==null?null:"layout.png",BridgeSheet=bridgeSheet,FaceScope=face==null?null:scopes[Scope],Purpose=Menu("Purpose").Text,Transparent=IsTransparent,Shot=SelectedShot(),Face=face==null?null:"face.png",Pose=Menu("Pose").Text,Avatar=Box("Avatar").Text,Style=style,Ratio=ratio,Extra=extra,Prompt=prompt,Engine=Manual?"ChatGPT / 手動":"Codex CLI / image_generation"};
     }
 }

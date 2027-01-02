@@ -31,7 +31,7 @@ partial class Studio {
     }
     static string PairText(BitmapSource[] refs,BitmapSource pose,string note){
         int next=4;
-        return "添付資料からVRChatアバター2人を同じ空間に描いた日本のアニメ調イラストを1枚生成してください。繊細な線、透明感のある彩色、自然な表情、統一した光源と白背景。文字やラベルは不要。\n"+
+        return "添付資料からVRChatアバター2人を同じ空間に描いた画像を1枚生成してください。自然な表情、統一した光源と白背景。文字やラベルは不要。\n"+
         "1枚目はA（青の役）、2枚目はB（赤の役）の外見資料。各画像が多面図でも各人を一度だけ描く。顔立ち、瞳、髪、耳、体格、衣装と配色、装飾、尻尾、爪は各自の資料に忠実に描き分け、相手の特徴を移さない。見えない部分は同じ人物のデザインから自然に補う。\n"+
         "3枚目は構図専用。青をA、赤をBに置き換え、識別色や補助線を転写しない。頭の位置と向き、身長差、手指の所属、接触位置、腕の前後関係、隠れる範囲、カメラ角度と画角を維持。重なりを避けるために離さない。耳や髪飾りの余白を確保。"+
         (pose.PixelHeight>pose.PixelWidth?"縦長2:3、足先まで全身。":"横長4:3。")+
@@ -295,7 +295,10 @@ partial class Studio {
             var combo=new ComboBox{ItemsSource=items,SelectedIndex=0,Width=width,Padding=new Thickness(4)};
             bar.Children.Add(combo);return combo;
         };
-        var art=choiceBox("画風",new[]{"アニメ調","セル塗り","水彩画","厚塗り","資料の画風を維持"},136);
+        bar.Children.Add(new TextBlock{Text="画風",VerticalAlignment=VerticalAlignment.Center});
+        var art=new Button{Content=AnimeArt,Width=150,Padding=new Thickness(3,5,3,5),Margin=new Thickness(5,0,0,0),ToolTip="サンプルから選択"};
+        art.Click+=(o,e)=>safe(()=>art.Content=ChooseArt(w,(string)art.Content));
+        bar.Children.Add(art);
         var bg=choiceBox("背景",new[]{"白背景"}.Concat(Menu("StyleList").Items.Cast<string>()).ToArray(),166);
         var height=choiceBox("身長差",new[]{"構図優先","同じ身長","Aが少し高い","Bが少し高い","Aがかなり高い","Bがかなり高い"},134);
         var mirror=new CheckBox{Content="左右反転",Foreground=w.Foreground,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(12,0,4,0)};
@@ -475,7 +478,7 @@ partial class Studio {
         actions.Children.Add(button("保存先",openFolder));
         string archive=Path.Combine(Projects,"Pairs");
         string draft=Path.Combine(archive,"Draft");
-        Func<PairState> capture=()=>new PairState{AvatarNames=(string[])avatarNames.Clone(),Art=art.Text,Background=bg.Text,Height=height.Text,Mirror=mirror.IsChecked==true,Pose=names[pairIndex].Substring(0,3),Note=note.Text,Choices=settings.Select(c=>(string)c.SelectedItem).ToArray()};
+        Func<PairState> capture=()=>new PairState{AvatarNames=(string[])avatarNames.Clone(),Art=(string)art.Content,Background=bg.Text,Height=height.Text,Mirror=mirror.IsChecked==true,Pose=names[pairIndex].Substring(0,3),Note=note.Text,Choices=settings.Select(c=>(string)c.SelectedItem).ToArray()};
         Action<string> restore=dir=>{
             BitmapSource[] images;
             var state=ReadPair(dir,out images);
@@ -490,7 +493,7 @@ partial class Studio {
             var output=File.Exists(resultFile)?Load(resultFile):null;
             avatarNames=state.AvatarNames!=null&&state.AvatarNames.Length==2?state.AvatarNames:new[]{"",""};
             pairRefs=images;pairIndex=idx;note.Text=state.Note??"";
-            art.SelectedIndex=Math.Max(0,art.Items.IndexOf(state.Art));
+            art.Content=ArtName(state.Art,AnimeArt);
             bg.SelectedIndex=Math.Max(0,bg.Items.IndexOf(state.Background));
             height.SelectedIndex=Math.Max(0,height.Items.IndexOf(state.Height));
             mirror.IsChecked=state.Mirror;
@@ -529,7 +532,7 @@ partial class Studio {
         if(File.Exists(Path.Combine(draft,"pair.json"))&&keep.IsChecked==true)safe(()=>restore(draft));
         Func<string> prompt=()=>{
             string t=PairText(pairRefs,selectedPose(),"");
-            if(art.SelectedIndex>0)t=t.Replace("日本のアニメ調イラスト","イラスト").Replace("繊細な線、透明感のある彩色、","")+"\n画風："+art.Text;
+            t+=ArtDirection((string)art.Content);
             if(bg.SelectedIndex>0)t=t.Replace("光源と白背景","光源")+(bg.Text=="透過"?
                 "\n"+(Manual?"":"transparent_background を true にして、")+"背景は完全透明のアルファ付きPNG。市松模様や床、影を描かない。":BackgroundText(bg.Text));
             if(height.SelectedIndex>0)t=t.Replace("身長差、","")+"\n身長は"+height.Text+"。役割と接触位置を保ちながら姿勢を自然に調整。";
@@ -646,7 +649,7 @@ partial class Studio {
             if(pairRefs[0]!=poses[1]||pairRefs[2]!=poses[2]||!prompt().Contains("4枚目はA")||!prompt().Contains("2:3"))throw new Exception("swap");
             set(3,poses[3]);
             settings[0].SelectedIndex=2;settings[3].SelectedIndex=1;
-            bg.SelectedItem="緑一色";art.SelectedIndex=1;height.SelectedIndex=2;mirror.IsChecked=true;
+            bg.SelectedItem="緑一色";art.Content="セル塗り";height.SelectedIndex=2;mirror.IsChecked=true;
             if(!prompt().Contains("#00FF00")||!prompt().Contains("セル塗り")||!prompt().Contains("Aが少し高い")||selectedPose()==poses[pairIndex])throw new Exception("options");
             note.Text="テスト";
             SavePairDraft(draft,capture(),pairRefs);

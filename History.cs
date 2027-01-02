@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 
 class Entry {
-    public string Tags,Avatar,Style,Ratio,Prompt,Extra,Engine,Date;
+    public string Tags,Avatar,Art,Style,Ratio,Prompt,Extra,Engine,Date;
     public bool Accepted,BridgeSheet,StrictLayoutFace,FillLayoutFace;
     public string Pose,Purpose,Repair;
     public bool Transparent;
@@ -193,6 +193,7 @@ partial class Studio {
         project=dir;current=saved;result=img;
         Box("OutfitTags").Text=saved.Tags??"";
         Box("Avatar").Text=current.Avatar;Box("Extra").Text=current.Extra;
+        SoloArt=current.Art;
         Menu("Purpose").SelectedIndex=Math.Max(0,Array.IndexOf(purposes,current.Purpose));
         RestoreShot(current.Shot);
         Check("StrictLayoutFace").IsChecked=current.StrictLayoutFace&&restoredLayout!=null;

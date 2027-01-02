@@ -146,6 +146,15 @@ partial class Studio {
             if(afterFlip[2]!=red||afterFlip[6]!=255-red||face.PixelWidth!=512)throw new Exception("flip layout");
         }
         Menu("StyleList").SelectedItem="白背景＋足元の影";
+        if(SoloArt!=OriginalArt||ArtTiles().Length!=ArtNames.Length)throw new Exception("art defaults");
+        foreach(var artName in ArtNames){
+            SoloArt=artName;
+            var sample=CaptureEntry();
+            if(sample.Art!=artName||!sample.Prompt.Contains(ArtDirection(artName))||sample.Prompt.Contains("元の3Dアバターらしい質感")!=(artName==OriginalArt))throw new Exception("art prompt "+artName);
+            var savedArt=Snapshot();SoloArt=null;ApplyPreferences(savedArt);
+            if(SoloArt!=artName)throw new Exception("art restore");
+        }
+        SoloArt=null;
         var white=CaptureEntry();
         if(white.Transparent||!white.Prompt.Contains("#FFFFFF")||!white.Prompt.Contains("接地部分")||white.Prompt.Contains("似合う背景を生成")||white.Prompt.Contains("transparent_background"))throw new Exception("white shadow");
         Menu("StyleList").SelectedItem="白背景＋シルエット影";

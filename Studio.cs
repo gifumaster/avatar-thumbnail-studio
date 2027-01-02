@@ -15,8 +15,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Avatar Thumbnail Studio")]
 [assembly: AssemblyProduct("Avatar Thumbnail Studio")]
 [assembly: AssemblyDescription("アバター画像の生成・管理ツール")]
-[assembly: AssemblyVersion("3.14.0.0")]
-[assembly: AssemblyFileVersion("3.14.0.0")]
+[assembly: AssemblyVersion("3.15.0.0")]
+[assembly: AssemblyFileVersion("3.15.0.0")]
 
 
 partial class Studio {
@@ -68,7 +68,7 @@ partial class Studio {
         C<TextBlock>("Usage").Text=current==null?"この画像の使用量　—":"この画像　"+current.Consumption;
         // Keep the editor and its scroll viewers readable; lock only state-changing controls.
         foreach(string name in new[]{"Pick","AvatarLibrary","OpenFaces","OpenLayouts","Scope","TagActions","EditTags",
-            "Consent","Purpose","StyleList","Ratio","Expression","Gaze","Proportion","StrictLayoutFace","FillLayoutFace",
+            "Consent","ChooseArt","Purpose","StyleList","Ratio","Expression","Gaze","Proportion","StrictLayoutFace","FillLayoutFace",
             "Position"})
             C<Control>(name).IsEnabled=idle;
         Box("Extra").IsReadOnly=Box("OutfitTags").IsReadOnly=!idle;
@@ -167,6 +167,8 @@ partial class Studio {
         Click("RefreshQuota",UpdateQuota);
         foreach(var pair in shotOptions)Menu(pair.Key).ItemsSource=pair.Value;
         RestoreShot(null);
+        SoloArt=OriginalArt;
+        Click("ChooseArt",()=>SoloArt=ChooseArt(window,SoloArt));
         Menu("Purpose").ItemsSource=purposes;
         Menu("Purpose").SelectionChanged+=(o,e)=>ChangePurpose();
         Menu("Purpose").SelectedIndex=0;
